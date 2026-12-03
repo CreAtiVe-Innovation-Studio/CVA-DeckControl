@@ -35,3 +35,9 @@ def test_format_roundtrip():
 
 def test_existing_verified_entries_unchanged():
     assert vk.VK_TO_LINUX[179].linux_keycode == 164 and vk.VK_TO_LINUX[124].linux_keycode == 183
+
+
+def test_failed_action_is_reported(caplog):
+    from streamdeck_driver import actions
+    assert actions.dispatch_reporting({"type": "hotkey", "keys": "ctrl+bogus"}, "x") is True
+    assert actions.dispatch_reporting({"type": "page_next"}, "x") is True  # dispatch kennt Seitenwechsel nicht -> Warnung

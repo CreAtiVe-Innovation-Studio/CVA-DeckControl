@@ -19,10 +19,10 @@ from pathlib import Path
 
 import yaml
 
-from . import actions, external_trigger, live_view, timer_engine, update_check, window_watch, windowing
+from . import actions, config_check, external_trigger, live_view, timer_engine, update_check, window_watch, windowing
 from .deckone_controller import DeckOneController
 from .devices.elgato_mini import ElgatoMini
-from .icon_render import blank_icon, render_key_icon, zoom_icon
+from .icon_render import add_error_badge, blank_icon, render_key_icon, zoom_icon
 from .paths import app_root
 
 logger = logging.getLogger("streamdeck_driver.daemon")
@@ -98,6 +98,17 @@ class ElgatoController:
 
         threading.Thread(target=_restore, daemon=True).start()
 
+    def _show_error(self, key_index: int, key: dict) -> None:
+        """Rotes Ausrufezeichen fuer ein paar Sekunden: die Aktion hat nicht geklappt (Details im Log)."""
+        normal = self._render_key_icon(key, self.device.info.image_size)
+
+        def _run():
+            self._set_key_image(key_index, add_error_badge(normal))
+            time.sleep(2.5)
+            self._set_key_image(key_index, normal)
+
+        threading.Thread(target=_run, daemon=True).start()
+
     def _switch_page(self, direction: int) -> None:
         # Seitenreihenfolge kommt direkt aus der Config (Dict-Einfuegereihenfolge
         # = YAML-Reihenfolge), nicht aus einer festen Liste - neue Elgato-Seiten
@@ -132,7 +143,8 @@ class ElgatoController:
             else:
                 logger.info("Profilwechsel '%s' angefordert, aber kein Handler registriert", profile)
         else:
-            actions.dispatch(action, key.get("title") or key.get("name", ""))
+            if actions.dispatch_reporting(action, key.get("title") or key.get("name", "")):
+                self._show_error(key_index, key)
 
 
 class UnifiedDaemon:
@@ -143,6 +155,61 @@ class UnifiedDaemon:
         self.window_watcher = window_watch.build_from_config(config, self.deckone.switch_profile)
         windowing.configure(config)  # Fenster-Layouts ('window_layouts'), siehe SEITEN-LOGIK.md 4.14
         self._running = False
+        self._config_mtime = self._mtime()
+        self._pending_reload = False
+
+    # -- Hot-Reload: profiles.yaml wird bei Aenderung ohne Treiber-Neustart uebernommen ----
+
+    @staticmethod
+    def _mtime() -> float:
+        try:
+            return CONFIG_PATH.stat().st_mtime
+        except OSError:
+            return 0.0
+
+    def poll_config(self) -> None:
+        """Alle 0,5 s aufgerufen. Uebernimmt die Datei erst, wenn sie einen Durchlauf lang unveraendert
+        ist (die GUI schreibt atomar, ein Editor evtl. in mehreren Schritten)."""
+        mtime = self._mtime()
+        if mtime != self._config_mtime:
+            self._config_mtime = mtime
+            self._pending_reload = True
+        elif self._pending_reload:
+            self._pending_reload = False
+            self.reload_config()
+
+    def reload_config(self) -> bool:
+        try:
+            new = load_config()
+            if not isinstance(new, dict) or not (new.get("deckone") or {}).get("profiles"):
+                raise ValueError("kein 'deckone.profiles'-Block")
+        except Exception as exc:  # kaputte Datei: alte Konfiguration behalten, nicht abstuerzen
+            logger.error("profiles.yaml konnte nicht neu geladen werden (%s) - alte Konfiguration bleibt aktiv", exc)
+            return False
+        for issue in config_check.validate(new):
+            if issue["level"] == "error":
+                logger.warning("Konfiguration: %s (%s)", issue["message"], config_check.format_path(issue["path"]))
+        self.config = new
+        self.deckone.config = new.get("deckone", {})
+        self.elgato.config = new
+        if self.deckone.active_profile not in self.deckone.config.get("profiles", {}):
+            self.deckone.active_profile = next(iter(self.deckone.config["profiles"]))
+            self.deckone.current_page_index = 0
+        if self.elgato.current_page not in new.get("elgato", {}).get("pages", {}):
+            self.elgato.current_page = next(iter(new.get("elgato", {}).get("pages", {}) or {"modi": 0}))
+        windowing.configure(new)
+        if self.window_watcher is not None:
+            self.window_watcher.stop()
+        self.window_watcher = window_watch.build_from_config(new, self.deckone.switch_profile)
+        if self.window_watcher is not None and self.deckone.connected:
+            self.window_watcher.start()
+        if self.elgato.connected:
+            self.elgato.render_current_page()
+        if self.deckone.connected:
+            self.deckone.device.invalidate_image_cache()
+            self.deckone.render_current_page()
+        logger.info("Konfiguration neu geladen")
+        return True
 
     def run(self) -> None:
         elgato_ok = self.elgato.connect()
@@ -184,6 +251,7 @@ class UnifiedDaemon:
                     logger.error("Beide Geraete getrennt - beende Daemon")
                     break
                 live_view.sync_with_flag_file()
+                self.poll_config()
                 if deckone_ok:
                     external_trigger.sync_with_flag_files(self.deckone)
                 time.sleep(0.5)

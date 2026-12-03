@@ -5,6 +5,7 @@ Logik nutzen kann statt sie zu duplizieren. Die eigentlichen System-Aufrufe
 Aktion zu welchem Backend-Aufruf wird."""
 from __future__ import annotations
 
+import contextlib
 import logging
 import socket
 import sys
@@ -156,3 +157,33 @@ def dispatch(action: dict, key_label: str) -> None:
         logger.warning("Unmapped-Aktion (%s): %s - ignoriert", key_label, action.get("note"))
     else:
         logger.warning("Unbekannter/geraetespezifischer Aktionstyp '%s' bei dispatch() - ignoriert", action_type)
+
+
+class _FailureCounter(logging.Handler):
+    """Zaehlt WARNING/ERROR-Meldungen des aufrufenden Threads (siehe dispatch_reporting)."""
+
+    def __init__(self) -> None:
+        super().__init__(level=logging.WARNING)
+        self.thread_id = threading.get_ident()
+        self.count = 0
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.thread == self.thread_id:
+            self.count += 1
+
+
+def dispatch_reporting(action: dict, key_label: str) -> bool:
+    """Wie dispatch(), meldet aber zurueck, ob die Aktion Probleme hatte (Programm nicht gefunden,
+    Tastenkombination unverstaendlich, ...). Die Controller zeigen dann kurz ein rotes Ausrufezeichen
+    auf der Taste, statt dass der Fehler nur im Log steht. True = Fehler aufgetreten."""
+    counter = _FailureCounter()
+    root = logging.getLogger("streamdeck_driver")
+    root.addHandler(counter)
+    try:
+        dispatch(action, key_label)
+    except Exception:
+        logger.exception("Aktion '%s' ist abgestuerzt", key_label)
+        counter.count += 1
+    finally:
+        root.removeHandler(counter)
+    return counter.count > 0

@@ -394,7 +394,7 @@ function renderBoard() {
   const { dev, prof } = S.sel, info = DEV[dev], pages = pagesOf(dev, prof);
   c.append(h("div", { class: "crumbs" }, h("h2", {}, dev === "elgato" ? prof : `${prof} › ${pageName()}`), h("span", { class: "muted" }, info.label),
     dev === "deckone" && pages.length > 1 ? h("span", { class: "muted" }, `Seite ${S.sel.page + 1} von ${pages.length}`) : ""));
-  if (S.restartHint) c.append(h("div", { class: "banner" }, "Gespeichert. Damit die Änderungen auf dem Gerät erscheinen, muss der Treiber neu gestartet werden.", h("button", { class: "btn primary small", onclick: restartDriver }, "Jetzt neu starten")));
+  if (S.restartHint) c.append(h("div", { class: "banner" }, "Gespeichert – der Treiber übernimmt die Änderungen in wenigen Sekunden von selbst. Tut sich nichts (ältere Treiber-Version), hilft ein Neustart.", h("button", { class: "btn small", onclick: restartDriver }, "Treiber neu starten")));
   if (S.sel.multi.size > 1) c.append(h("div", { class: "selbar" }, `${S.sel.multi.size} Tasten ausgewählt`, h("button", { class: "btn small", onclick: copySelection }, "Kopieren"),
     h("button", { class: "btn small danger", onclick: deleteSelection }, "Löschen"), h("button", { class: "btn small ghost", onclick: () => { S.sel.multi.clear(); renderBoard(); renderInspector(); } }, "Auswahl aufheben")));
   const grid = h("div", { class: "grid", style: { gridTemplateColumns: `repeat(${info.cols}, auto)` } });
@@ -787,7 +787,7 @@ async function save() {
     const r = await api("/api/config", { config: S.cfg });
     S.saved = JSON.stringify(S.cfg); S.issues = r.issues; S.restartHint = true;
     const errs = r.issues.filter(i => i.level === "error").length;
-    toast(errs ? `Gespeichert, aber ${errs} Fehler in der Konfiguration (siehe „Prüfung“).` : "Gespeichert ✓", errs ? "err" : "ok", [{ label: "Treiber neu starten", fn: restartDriver }], 6000);
+    toast(errs ? `Gespeichert, aber ${errs} Fehler in der Konfiguration (siehe „Prüfung“).` : "Gespeichert ✓", errs ? "err" : "ok", [], 5000);
     render();
   } catch (e) { toast("Speichern fehlgeschlagen: " + e.message, "err"); }
 }

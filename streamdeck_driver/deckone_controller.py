@@ -330,6 +330,21 @@ class DeckOneController:
 
         threading.Thread(target=_restore, daemon=True).start()
 
+    def _show_error(self, key_index: int, key: dict) -> None:
+        """Rotes Ausrufezeichen fuer ein paar Sekunden: die Aktion hat nicht geklappt (Details im Log)."""
+        size = self.device.info.image_size
+        normal = self._render_key_icon_for(key, None, size, key_index)
+
+        def _run():
+            self._set_key_image(key_index, add_error_badge(normal))
+            self.device.end_batch()
+            time.sleep(2.5)
+            with self._render_lock:
+                self._set_key_image(key_index, normal)
+                self.device.end_batch()
+
+        threading.Thread(target=_run, daemon=True).start()
+
     def _render_top_process_key(self, key: dict, size: tuple[int, int]):
         """Kachel fuer das Programm auf Rang `rank` (0 = hoechste Last) der
         Live-Rangliste - Programmname + Prozent (siehe process_monitor.top_programs).
@@ -559,4 +574,5 @@ class DeckOneController:
                     actions.open_when_ready(live_view.PORT)
                 self.render_current_page()
             else:
-                actions.dispatch(action, key.get("title") or key.get("name", ""))
+                if actions.dispatch_reporting(action, key.get("title") or key.get("name", "")):
+                    self._show_error(key_index, key)

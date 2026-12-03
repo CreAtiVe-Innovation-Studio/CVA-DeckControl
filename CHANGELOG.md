@@ -21,6 +21,14 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
   `cpu_clock`, `gpu_clock`, `cpu_fan`, `gpu_fan`, `gpu_hotspot`, `mobo_temp`; regex overrides; diagnostics via
   `python -m streamdeck_driver.lhm`; backs off for 10 s when LHM is not running.
 
+### Added (reliability)
+- **Hot reload**: the driver picks up a changed `profiles.yaml` within a second (no restart); a broken file is
+  rejected and the previous configuration stays active.
+- **Visible errors**: if a key's action fails (program not found, unreadable hotkey, ...) the key shows a red "!" for
+  a few seconds instead of failing silently in the log.
+- `python -m streamdeck_driver diagnose` (devices, permissions, libraries, config, helpers - paste into bug reports),
+  `check`, `gui`, `version`.
+
 ### Security
 - The settings server only answers `localhost`/`127.0.0.1` Hosts, rejects foreign `Origin`s and requires a per-session
   token for every write. Before, any website open in the browser could POST a config to `127.0.0.1:8420` and so make
