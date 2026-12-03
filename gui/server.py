@@ -161,7 +161,7 @@ ACTION_SCHEMA: dict[str, list[dict]] = {
     "live_stat": [
         {
             "name": "metric", "label": "Metrik", "type": "select",
-            "options": ["cpu", "cpu_temp", "ram", "ram_gb", "gpu_load", "gpu_vram", "gpu_temp", "disk"],
+            "options": ["cpu", "cpu_temp", "ram", "ram_gb", "gpu_load", "gpu_vram", "gpu_temp", "disk", "cpu_power", "cpu_clock", "cpu_fan", "mobo_temp", "gpu_hotspot", "gpu_power", "gpu_clock", "gpu_fan"],
         },
     ],
     "top_process": [

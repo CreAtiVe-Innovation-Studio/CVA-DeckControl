@@ -1,8 +1,10 @@
 # Persoenliche/geheime Konfiguration - siehe die *.example.yaml-Vorlagen
 config/ha_secrets.yaml
+config/hardware.yaml
 config/location.yaml
 config/profiles.yaml
 config/backups/
+config/profiles.yaml.bak*
 
 # Laufzeit-Zustand (An/Aus-Flag der Live-Ansicht, siehe live_view.py) - keine
 # Konfiguration, wird vom laufenden Daemon erzeugt/geloescht

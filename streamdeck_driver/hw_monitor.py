@@ -15,10 +15,10 @@ ROCm/Adrenalin-SDK) ueber die eingebauten Windows-Performance-Counter:
   Karten mit >4GB VRAM), obwohl die Karte 16GB hat. Stattdessen der 64-Bit-
   Registry-Wert 'HardwareInformation.qwMemorySize' unter dem Grafiktreiber-
   Klassenschluessel, live verifiziert: liefert korrekt 15.9GB.
-- Temperatur: bewusst NICHT implementiert - es gibt keinen herstellerneutralen
-  Weg dafuer unter Windows ohne Vendor-SDK (AMD ADL) oder einen zusaetzlichen
-  Kernel-Treiber (wie ihn z.B. LibreHardwareMonitor mitbringt) - bleibt `None`,
-  Aufrufer/Anzeige kommt damit bereits klar (zeigt "--")."""
+- Temperatur, Leistung, Luefter, Takt: kein herstellerneutraler Weg unter
+  Windows ohne Zusatztreiber - deshalb OPTIONAL ueber LibreHardwareMonitor
+  (siehe lhm.py). Ohne laufendes LHM bleibt der Wert `None`, die Anzeige
+  zeigt "--"."""
 from __future__ import annotations
 
 import json
@@ -29,6 +29,8 @@ import threading
 import time
 
 import psutil
+
+from . import lhm
 
 logger = logging.getLogger("streamdeck_driver.hw_monitor")
 
@@ -90,53 +92,11 @@ def get_cpu_percent() -> float:
     return psutil.cpu_percent(interval=None)
 
 
-_LHM_URL = "http://localhost:8085/data.json"
-_LHM_CACHE = {"t": 0.0, "werte": None}
-
-
-def _lhm_walk(node, pfad, ergebnis):
-    """Sammelt Temperatursensoren aus dem LibreHardwareMonitor-Baum: Pfad -> Wert."""
-    if not isinstance(node, dict):
-        return
-    name = node.get("Text", "")
-    here = pfad + "/" + name if name else pfad
-    if node.get("Type") == "Temperature" and node.get("Value"):
-        try:
-            ergebnis[here] = float(str(node["Value"]).split()[0].replace(",", "."))
-        except (ValueError, IndexError):
-            pass
-    for kind in node.get("Children", []) or []:
-        _lhm_walk(kind, here, ergebnis)
-
-
-def _lhm_temps() -> dict:
-    """CPU-Package- und GPU-Core-Temperatur von LibreHardwareMonitor (localhost:8085).
-    Cache 2 s. Ohne laufendes LHM bleiben die Werte None."""
-    jetzt = time.monotonic()
-    if _LHM_CACHE["werte"] is not None and jetzt - _LHM_CACHE["t"] < 2.0:
-        return _LHM_CACHE["werte"]
-    werte = {"cpu": None, "gpu": None}
-    try:
-        from urllib.request import urlopen
-        with urlopen(_LHM_URL, timeout=2) as antwort:
-            baum = json.loads(antwort.read().decode("utf-8"))
-        alle = {}
-        _lhm_walk(baum, "", alle)
-        for pfad, wert in alle.items():
-            if "/Intel Core" in pfad and pfad.endswith("/Temperatures/CPU Package"):
-                werte["cpu"] = wert
-            elif "/AMD Radeon" in pfad and pfad.endswith("/Temperatures/GPU Core"):
-                werte["gpu"] = wert
-    except (OSError, ValueError) as exc:
-        logger.debug("LibreHardwareMonitor nicht erreichbar: %s", exc)
-    _LHM_CACHE["t"] = jetzt
-    _LHM_CACHE["werte"] = werte
-    return werte
-
-
 def get_cpu_temp() -> float | None:
-    if _IS_WINDOWS:
-        return _lhm_temps()["cpu"]
+    if lhm.is_enabled():
+        value = lhm.value("cpu_temp")
+        if value is not None or _IS_WINDOWS:
+            return value
     try:
         temps = psutil.sensors_temperatures()
         pkg = temps.get("coretemp", [])
@@ -218,8 +178,8 @@ def _get_gpu_stats_windows() -> dict:
             result["vram"] = min(100.0, float(vram_str) / vram_total * 100.0)
     except (subprocess.SubprocessError, ValueError, IndexError) as exc:
         logger.debug("GPU-Stats (Windows) nicht lesbar: %s", exc)
-    # GPU-Temperatur kommt von LibreHardwareMonitor (siehe _lhm_temps).
-    result["temp"] = _lhm_temps()["gpu"]
+    # GPU-Temperatur kommt (optional) von LibreHardwareMonitor, siehe lhm.py.
+    result["temp"] = lhm.value("gpu_temp")
     return result
 
 
@@ -281,4 +241,6 @@ def snapshot() -> dict:
         "gpu_vram": gpu["vram"],
         "gpu_temp": gpu["temp"],
         "disk": get_disk_percent("/"),
+        # Optional (LibreHardwareMonitor, siehe lhm.py): None ohne laufendes LHM
+        **{metric: lhm.value(metric) for metric in lhm.METRICS if metric not in ("cpu_temp", "gpu_temp")},
     }

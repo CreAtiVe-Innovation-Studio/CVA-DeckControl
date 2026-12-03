@@ -1,0 +1,13 @@
+# Optionale Sensor-Quelle fuer Temperaturen, Leistung, Takt und Luefter (vor allem Windows).
+# Kopieren nach config/hardware.yaml. Ohne diese Datei gilt: LibreHardwareMonitor wird nur
+# unter Windows auf http://localhost:8085 gesucht; laeuft es nicht, zeigen die Kacheln "--".
+#
+# Einrichtung: LibreHardwareMonitor starten -> Options -> Remote Web Server -> Run.
+librehardwaremonitor:
+  enabled: auto            # auto = nur Windows | true = immer (auch Linux, z. B. LHM auf einem anderen PC) | false = aus
+  url: http://localhost:8085/data.json
+  # Nur noetig, wenn die automatische Erkennung den falschen Sensor waehlt: Regex auf den Sensor-Pfad
+  # (so wie ihn `python -m streamdeck_driver.lhm` ausgibt).
+  sensors:
+    # cpu_temp: 'Ryzen 7.*Temperatures/Core \(Tctl/Tdie\)'
+    # gpu_hotspot: 'Radeon.*Hot Spot'

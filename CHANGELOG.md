@@ -4,6 +4,12 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Optional LibreHardwareMonitor integration (`lhm.py`, `config/hardware.example.yaml`): automatic sensor detection
+  (CPU/GPU/board by icon and name, no hardcoded vendor names), new `live_stat` metrics `cpu_power`, `gpu_power`,
+  `cpu_clock`, `gpu_clock`, `cpu_fan`, `gpu_fan`, `gpu_hotspot`, `mobo_temp`; regex overrides; diagnostics via
+  `python -m streamdeck_driver.lhm`; backs off for 10 s when LHM is not running.
+
 ## [1.11.0] - 2026-12-03
 
 ### Added

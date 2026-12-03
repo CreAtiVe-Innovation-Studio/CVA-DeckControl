@@ -9,7 +9,7 @@ import logging
 import threading
 import time
 
-from . import actions, ha_client, hw_monitor, live_view, location_map, platform_backend, process_monitor, radar, timer_engine
+from . import actions, ha_client, hw_monitor, lhm, live_view, location_map, platform_backend, process_monitor, radar, timer_engine
 from .devices.deckone import DeckOne
 from .icon_render import (
     add_error_badge, blank_icon, render_key_icon, render_stat_card, render_timer_card,
@@ -38,6 +38,7 @@ STAT_UNITS = {
     "cpu": "%", "cpu_temp": "°C", "ram": "%", "gpu_load": "%",
     "gpu_vram": "%", "gpu_temp": "°C", "disk": "%",
 }
+STAT_UNITS.update(lhm.UNITS)  # optionale LibreHardwareMonitor-Metriken (Leistung, Takt, Luefter, ...)
 
 SYSTEM_REFRESH_INTERVAL_S = 3.0
 
@@ -369,6 +370,10 @@ class DeckOneController:
         # Zusaetzlich: Verlaufsgraph der letzten 2 Minuten im Kartenhintergrund.
         color = hw_monitor.rolling_average(metric, value)
         history = hw_monitor.get_recent_values(metric)
+        if unit in ("W", "MHz", "rpm"):
+            # keine Prozentzahl -> keine Ampel (neutral gruen), Zahl ohne lange Einheit
+            text = None if value is None else (f"{value / 1000:.1f}GHz" if unit == "MHz" and value >= 1000 else f"{value:.0f}{'W' if unit == 'W' else ''}")
+            return render_stat_card(size, label, value, unit, value_text=text, color_percent=0, history=None)
         return render_stat_card(size, label, value, unit, color_percent=color, history=history)
 
     # -- Live-Refresh, solange das System-Profil aktiv ist ------------------

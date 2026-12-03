@@ -271,6 +271,17 @@ Verfuegbare `metric`-Werte (aus [`hw_monitor.py::snapshot()`](streamdeck_driver/
 | `gpu_vram` | `rocm-smi --showmemuse` | % | nein |
 | `gpu_temp` | `rocm-smi --showtemp` | °C | nein |
 | `disk` | `psutil.disk_usage("/")` | % | nein |
+| `cpu_power`, `gpu_power` | LibreHardwareMonitor | W | nein |
+| `cpu_clock`, `gpu_clock` | LibreHardwareMonitor | MHz (ab 1000 als GHz) | nein |
+| `cpu_fan`, `gpu_fan` | LibreHardwareMonitor | rpm | nein |
+| `gpu_hotspot`, `mobo_temp` | LibreHardwareMonitor | °C | nein |
+
+**Optional: LibreHardwareMonitor** ([`lhm.py`](streamdeck_driver/lhm.py)). Unter Windows liefert es
+auch `cpu_temp`/`gpu_temp` (psutil/rocm-smi gibt es dort nicht). Einrichtung: LHM starten, unter
+*Options → Remote Web Server → Run* aktivieren (Port 8085). Die Sensoren werden automatisch erkannt
+(Hardware-Art CPU/GPU/Board über Icon und Name); bei einer falschen Wahl hilft `config/hardware.yaml`
+(Vorlage `config/hardware.example.yaml`) mit Regex-Overrides. `python -m streamdeck_driver.lhm` zeigt
+alle gefundenen Sensoren. Ohne laufendes LHM bleiben die Werte leer ("--"), nichts bricht.
 
 Neue Metrik hinzufuegen = neue Funktion in `hw_monitor.py` schreiben + in
 `snapshot()` eintragen + `metric: <name>` in der YAML verwenden. Ampelfarbe
