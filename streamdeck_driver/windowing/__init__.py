@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 
+from .. import vkeycode_map
 from . import engine
 
 logger = logging.getLogger("streamdeck_driver.windowing")
@@ -34,10 +35,14 @@ def run_action(action: dict) -> None:
     elif kind == "layout_page":
         eng.page(action.get("direction", "next"), layout)
     elif kind == "layout_hotkey":
-        eng.focus_then_hotkey(
-            action.get("app", ""), layout, action.get("vkeycode"),
-            action.get("ctrl", False), action.get("shift", False), action.get("alt", False),
-        )
+        vk, ctrl, shift, alt = action.get("vkeycode"), action.get("ctrl", False), action.get("shift", False), action.get("alt", False)
+        if action.get("keys"):
+            try:
+                vk, ctrl, shift, alt = vkeycode_map.parse_combo(str(action["keys"]))
+            except ValueError as exc:
+                logger.warning("layout_hotkey: Kombination '%s' nicht verstaendlich (%s)", action["keys"], exc)
+                return
+        eng.focus_then_hotkey(action.get("app", ""), layout, vk, ctrl, shift, alt)
     elif kind == "layout_maximize":
         eng.toggle_maximize(layout)
     elif kind == "layout_stop":

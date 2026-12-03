@@ -14,7 +14,7 @@ auto_profile_switch:
   enabled: false
   poll_interval_s: 3
   apps:
-    obs: streaming
+    spotify: musik
     firefox: buero
 # Fenster-Layout - komplett optional, siehe SEITEN-LOGIK.md Abschnitt 4.14.
 # Positionen sind Anteile (0..1) der Arbeitsflaeche des jeweiligen Monitors.

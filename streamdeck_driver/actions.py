@@ -13,7 +13,7 @@ import time
 
 from gui import server as gui_server
 
-from . import ha_client, platform_backend, windowing
+from . import ha_client, platform_backend, vkeycode_map, windowing
 
 logger = logging.getLogger("streamdeck_driver.actions")
 
@@ -38,6 +38,17 @@ def _resolve_open_cmd(step: dict) -> str | None:
 
 
 def run_hotkey(action: dict) -> None:
+    """Tastenkombination senden. Entweder lesbar ('keys': 'ctrl+shift+m') oder - fuer
+    importierte Profile - als 'vkeycode' mit den Modifier-Flags ctrl/shift/alt."""
+    keys = action.get("keys")
+    if keys:
+        try:
+            vk, ctrl, shift, alt = vkeycode_map.parse_combo(str(keys))
+        except ValueError as exc:
+            logger.warning("Hotkey '%s' nicht verstaendlich (%s) - ignoriert", keys, exc)
+            return
+        platform_backend.send_hotkey(vk, ctrl, shift, alt)
+        return
     platform_backend.send_hotkey(
         action.get("vkeycode"), action.get("ctrl", False), action.get("shift", False), action.get("alt", False)
     )
