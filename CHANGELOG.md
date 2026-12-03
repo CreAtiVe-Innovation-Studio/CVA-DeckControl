@@ -4,6 +4,8 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-03
+
 ### Added
 - **New settings page** (`gui/`), rebuilt from scratch: *Beginner* mode (wizard "what should the key do?", 46 ready-made
   keys, hotkey recorder, icon library / upload / built-in icon studio, "test now" button) and *Pro* mode (multi-select,
