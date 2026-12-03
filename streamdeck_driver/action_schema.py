@@ -29,7 +29,7 @@ ACTIONS: dict[str, dict] = {
         "label": "Tastenkombination", "group": "keys", "glyph": "⌨",
         "desc": "Sendet eine Tastenkombination, z. B. Strg+Shift+M oder eine Medientaste.",
         "fields": [{"name": "keys", "label": "Tastenkombination", "type": "combo", "required": True,
-                    "hint": "Ins Feld klicken und die Tasten drücken – oder von Hand tippen, z. B. ctrl+alt+t"}],
+                    "hint": "Auf „Aufnehmen“ klicken und die Tasten drücken – oder von Hand tippen, z. B. ctrl+alt+t"}],
     },
     "open": {
         "label": "Programm starten", "group": "start", "glyph": "▶",

@@ -36,6 +36,7 @@ a = Analysis(
     binaries=[],
     datas=[
         (str(PROJECT_ROOT / "gui" / "static" / "index.html"), "gui/static"),
+        (str(PROJECT_ROOT / "gui" / "recipes.json"), "gui"),
     ],
     hiddenimports=[
         "hid",
@@ -47,6 +48,7 @@ a = Analysis(
         "streamdeck_driver.platform_backend.windows_wm",
         "streamdeck_driver.windowing.engine",
         "gui.server",
+        "gui.preview",
     ],
     hookspath=[],
     runtime_hooks=[],

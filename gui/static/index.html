@@ -2,878 +2,833 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>CVA-DeckControl</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="cva-token" content="__CVA_TOKEN__">
+<title>CVA-DeckControl Einstellungen</title>
 <style>
-  :root {
-    --bg-0: #05070d;
-    --bg-1: #0b1020;
-    --panel: rgba(255,255,255,0.045);
-    --panel-strong: rgba(255,255,255,0.08);
-    --border: rgba(255,255,255,0.09);
-    --border-strong: rgba(255,255,255,0.18);
-    --text: #e8ecf7;
-    --text-dim: #8890a6;
-    --accent: #38bdf8;
-    --accent2: #a78bfa;
-    --accent3: #34d399;
-    --danger: #f87171;
-    --radius: 16px;
-    --radius-sm: 10px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; height: 100%; }
-  body {
-    color: var(--text);
-    background:
-      radial-gradient(1200px 700px at 15% -10%, rgba(56,189,248,0.14), transparent 60%),
-      radial-gradient(1000px 700px at 110% 10%, rgba(167,139,250,0.12), transparent 55%),
-      radial-gradient(900px 600px at 50% 120%, rgba(52,211,153,0.08), transparent 60%),
-      linear-gradient(180deg, var(--bg-1), var(--bg-0));
-    background-attachment: fixed;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  ::selection { background: rgba(56,189,248,0.35); }
-
-  .app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
-
-  .sidebar {
-    padding: 22px 16px;
-    border-right: 1px solid var(--border);
-    background: rgba(6,9,18,0.55);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    height: 100vh;
-    overflow-y: auto;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px;
-    padding: 4px 6px 12px 6px;
-    border-bottom: 1px solid var(--border);
-  }
-  .brand .dot {
-    width: 11px; height: 11px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #7fe3ff, var(--accent));
-    box-shadow: 0 0 14px rgba(56,189,248,0.8);
-  }
-  .brand h1 { font-size: 15px; font-weight: 650; letter-spacing: .01em; margin: 0; }
-  .brand small { color: var(--text-dim); display: block; font-size: 11px; margin-top: 1px; }
-
-  .nav-group { display: flex; flex-direction: column; gap: 4px; }
-  .nav-group-title {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em;
-    color: var(--text-dim); padding: 6px 10px 2px;
-  }
-  .nav-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 9px 12px; border-radius: var(--radius-sm);
-    cursor: pointer; font-size: 13.5px; color: var(--text);
-    border: 1px solid transparent;
-    transition: background .15s ease, border-color .15s ease, transform .1s ease;
-  }
-  .nav-item:hover { background: var(--panel); border-color: var(--border); }
-  .nav-item.active {
-    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(167,139,250,0.10));
-    border-color: rgba(56,189,248,0.35);
-  }
-  .nav-item .swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .nav-item .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .nav-sub { padding-left: 14px; display: flex; flex-direction: column; gap: 2px; }
-  .nav-item-btns { display: flex; gap: 2px; flex-shrink: 0; opacity: 0; transition: opacity .12s ease; }
-  .nav-item:hover .nav-item-btns { opacity: 1; }
-  .nav-btn {
-    width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; line-height: 1; color: var(--text-dim);
-    background: rgba(255,255,255,0.06); border: 1px solid transparent;
-    cursor: pointer;
-  }
-  .nav-btn:hover { background: rgba(255,255,255,0.14); color: var(--text); }
-  .nav-btn.add { color: var(--accent3); font-size: 13px; opacity: 1; }
-  .nav-btn.danger:hover { background: rgba(248,113,113,0.2); color: #ffb4b0; }
-
-  .main { padding: 26px 34px 60px; min-width: 0; height: 100vh; overflow-y: auto; }
-  .update-banner {
-    display: flex; align-items: center; gap: 10px;
-    background: linear-gradient(135deg, rgba(52,211,153,0.16), rgba(56,189,248,0.10));
-    border: 1px solid rgba(52,211,153,0.35); border-radius: var(--radius-sm);
-    padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
-  }
-  .update-banner a { color: var(--accent3); font-weight: 600; text-decoration: none; }
-  .update-banner a:hover { text-decoration: underline; }
-  .update-banner-close { margin-left: auto; cursor: pointer; color: var(--text-dim); font-size: 16px; line-height: 1; padding: 0 4px; }
-  .update-banner-close:hover { color: var(--text); }
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 22px; gap: 16px; flex-wrap: wrap;
-  }
-  .crumbs { font-size: 13px; color: var(--text-dim); }
-  .crumbs b { color: var(--text); font-weight: 600; }
-  .actions { display: flex; gap: 10px; align-items: center; }
-
-  button {
-    font-family: inherit; font-size: 13px; font-weight: 560;
-    color: var(--text); background: var(--panel);
-    border: 1px solid var(--border-strong);
-    padding: 9px 16px; border-radius: 999px; cursor: pointer;
-    transition: transform .12s ease, background .15s ease, box-shadow .15s ease, border-color .15s ease;
-    backdrop-filter: blur(10px);
-  }
-  button:hover { background: var(--panel-strong); transform: translateY(-1px); }
-  button:active { transform: translateY(0); }
-  button.primary {
-    background: linear-gradient(135deg, #22b3f0, #7c6cf0);
-    border-color: transparent; color: #04101c; font-weight: 650;
-    box-shadow: 0 6px 22px -8px rgba(56,189,248,0.6);
-  }
-  button.primary:hover { box-shadow: 0 8px 26px -6px rgba(56,189,248,0.75); }
-  button.ghost { background: transparent; border-color: var(--border); }
-  button.danger { border-color: rgba(248,113,113,0.35); color: #ffb4b0; }
-  button.small { padding: 6px 12px; font-size: 12px; }
-  button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-  }
-
-  .grid-wrap { padding: 22px; }
-  .keygrid {
-    display: grid;
-    grid-template-columns: repeat(var(--cols, 5), 84px);
-    gap: 12px;
-  }
-  .key {
-    width: 84px; height: 84px; border-radius: 14px;
-    border: 1px solid var(--border);
-    background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    cursor: pointer; position: relative; overflow: hidden;
-    transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
-    padding: 6px;
-    text-align: center;
-  }
-  .key:hover { transform: translateY(-2px) scale(1.03); border-color: rgba(56,189,248,0.5); box-shadow: 0 10px 24px -10px rgba(56,189,248,0.4); }
-  .key.empty { opacity: .35; border-style: dashed; }
-  .key .icon-dot {
-    width: 26px; height: 26px; border-radius: 8px; margin-bottom: 6px;
-    display: flex; align-items: center; justify-content: center; font-size: 13px;
-  }
-  .key .ttl { font-size: 10px; line-height: 1.25; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .key .idx { position: absolute; top: 4px; left: 6px; font-size: 8.5px; color: rgba(255,255,255,0.25); }
-
-  .type-hotkey { background: rgba(255,196,74,0.16); color: #ffc44a; }
-  .type-open, .type-open_sequence { background: rgba(52,211,153,0.16); color: #34d399; }
-  .type-website { background: rgba(56,189,248,0.16); color: #38bdf8; }
-  .type-switch_profile { background: rgba(167,139,250,0.18); color: #a78bfa; }
-  .type-page_next, .type-page_previous { background: rgba(148,163,184,0.16); color: #94a3b8; }
-  .type-live_stat, .type-ha_sensor { background: rgba(56,189,248,0.16); color: #38bdf8; }
-  .type-ha_toggle, .type-ha_cover { background: rgba(52,211,153,0.16); color: #34d399; }
-  .type-app_volume { background: rgba(56,189,248,0.14); color: #38bdf8; }
-  .type-timer { background: rgba(56,189,248,0.2); color: #7fe3ff; }
-  .type-live_view_toggle { background: rgba(52,211,153,0.18); color: #34d399; }
-  .type-open_gui { background: rgba(148,163,184,0.2); color: #cbd5e1; }
-  .type-unmapped { background: rgba(248,113,113,0.16); color: #f87171; }
-  .type-none { background: rgba(255,255,255,0.06); color: var(--text-dim); }
-
-  .empty-state { padding: 60px 20px; text-align: center; color: var(--text-dim); }
-  .empty-state h2 { color: var(--text); font-size: 17px; margin-bottom: 6px; }
-
-  /* Editor drawer */
-  .overlay {
-    position: fixed; inset: 0; background: rgba(2,4,10,0.55);
-    backdrop-filter: blur(3px);
-    opacity: 0; pointer-events: none; transition: opacity .2s ease;
-    z-index: 40;
-  }
-  .overlay.open { opacity: 1; pointer-events: auto; }
-  .drawer {
-    position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 92vw;
-    background: rgba(9,12,22,0.86);
-    border-left: 1px solid var(--border-strong);
-    backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
-    transform: translateX(100%); transition: transform .28s cubic-bezier(.2,.9,.25,1);
-    z-index: 50; display: flex; flex-direction: column;
-    box-shadow: -20px 0 60px -20px rgba(0,0,0,0.6);
-  }
-  .drawer.open { transform: translateX(0); }
-  .drawer-head {
-    padding: 20px 22px 14px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .drawer-head h3 { margin: 0; font-size: 15px; }
-  .drawer-body { padding: 18px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
-  .drawer-foot { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: space-between; }
-
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-dim); }
-  input[type=text], input[type=number], select, textarea {
-    font-family: inherit; font-size: 13.5px; color: var(--text);
-    background: rgba(255,255,255,0.045);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px; outline: none;
-    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
-  }
-  textarea { min-height: 78px; resize: vertical; font-family: ui-monospace, monospace; font-size: 12.5px; }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--accent); background: rgba(56,189,248,0.06);
-    box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
-  }
-  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%), linear-gradient(135deg, var(--text-dim) 50%, transparent 50%); background-position: calc(100% - 16px) center, calc(100% - 11px) center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
-  .checkline { display: flex; align-items: center; gap: 8px; }
-  .checkline input { width: 16px; height: 16px; }
-  .checkline label { text-transform: none; font-size: 13px; color: var(--text); }
-  .hint { font-size: 11px; color: var(--text-dim); }
-  .row { display: flex; gap: 10px; }
-  .row .field { flex: 1; }
-  .icon-preview { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
-  .subcard { border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .subcard-title { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-dim); }
-
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: rgba(10,14,26,0.92); border: 1px solid var(--border-strong);
-    padding: 12px 20px; border-radius: 999px; font-size: 13px;
-    backdrop-filter: blur(16px); opacity: 0; pointer-events: none;
-    transition: opacity .25s ease, transform .25s ease; z-index: 60;
-    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.6);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast.ok { border-color: rgba(52,211,153,0.4); }
-  .toast.err { border-color: rgba(248,113,113,0.4); }
-
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
+:root{
+  --bg:#0d1117;--panel:#151b25;--panel2:#1b2331;--line:#27303f;--text:#e6edf3;--muted:#8b98a9;
+  --accent:#4da3ff;--accent2:#7c5cff;--ok:#3fb950;--warn:#d29922;--err:#f85149;--tile:#0a0e14;
+  --radius:12px;--shadow:0 10px 30px rgba(0,0,0,.35);
+}
+:root[data-theme=light]{--bg:#f4f6fa;--panel:#fff;--panel2:#eef1f6;--line:#d8dee8;--text:#18202c;--muted:#5d6b7e;--tile:#e9edf4;--shadow:0 10px 30px rgba(20,30,50,.15)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f6fa;--panel:#fff;--panel2:#eef1f6;--line:#d8dee8;--text:#18202c;--muted:#5d6b7e;--tile:#e9edf4;--shadow:0 10px 30px rgba(20,30,50,.15)}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-right:8px}
+.brand i{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 10px var(--accent)}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:-2px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:6px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:600}
+.btn.danger{color:var(--err)}
+.btn.ghost{background:transparent}
+.btn.small{padding:3px 8px;font-size:12px;border-radius:6px}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px}
+.seg button.on{background:var(--accent);color:#fff}
+.badge{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11px;align-items:center;justify-content:center;font-weight:700}
+.badge.err{background:var(--err);color:#fff}.badge.warn{background:var(--warn);color:#111}.badge.ok{background:var(--ok);color:#fff}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--panel2);color:var(--muted)}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;min-height:0}
+.nav,.insp{background:var(--panel);overflow:auto;min-height:0}
+.nav{border-right:1px solid var(--line);padding:10px}
+.insp{border-left:1px solid var(--line)}
+.center{overflow:auto;padding:18px 22px;min-width:0}
+.navhead{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:12px 4px 6px}
+.navitem{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;user-select:none}
+.navitem:hover{background:var(--panel2)}
+.navitem.on{background:color-mix(in srgb,var(--accent) 18%,transparent);outline:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.navitem.sub{margin-left:22px;font-size:13px;color:var(--muted)}
+.navitem.sub.on{color:var(--text)}
+.navitem.drop{outline:2px dashed var(--accent)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.navitem .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navitem .acts{display:none;gap:2px}
+.navitem:hover .acts,.navitem:focus-within .acts{display:flex}
+.iconbtn{border:0;background:transparent;border-radius:6px;padding:2px 6px;color:var(--muted)}
+.iconbtn:hover{background:var(--line);color:var(--text)}
+.crumbs{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.crumbs h2{margin:0;font-size:18px}
+.crumbs .muted{color:var(--muted)}
+.device{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);max-width:100%}
+.grid{display:grid;gap:10px}
+.tile{position:relative;width:118px;height:118px;border-radius:14px;background:var(--tile);border:2px solid transparent;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.tile.elgato{width:130px;height:130px}
+.tile:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.tile.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tile.multi{border-color:var(--accent2)}
+.tile.empty{border:2px dashed var(--line);color:var(--muted);font-size:26px;background:transparent}
+.tile.dragover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--tile))}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile .idx{position:absolute;top:4px;left:6px;font:10px ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.55);border-radius:4px;padding:0 4px}
+.tile .chip{position:absolute;top:4px;left:28px;right:22px;font-size:10px;color:#fff;background:rgba(0,0,0,.6);border-radius:4px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .flag{position:absolute;bottom:5px;right:5px;width:12px;height:12px;border-radius:50%;border:2px solid var(--panel)}
+.flag.err{background:var(--err)}.flag.warn{background:var(--warn)}
+.hint{color:var(--muted);font-size:12.5px;margin-top:12px;max-width:760px}
+.selbar{display:flex;gap:8px;align-items:center;margin:10px 0;padding:8px 12px;background:var(--panel);border:1px solid var(--accent2);border-radius:10px}
+.insp .pad{padding:14px}
+.insp h3,.dlg h3.sm{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sec{border-bottom:1px solid var(--line);padding:14px}
+.prev{display:flex;gap:14px;align-items:center}
+.prev img{width:100px;height:100px;border-radius:12px;background:var(--tile);flex:none}
+.field{margin:10px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.field .help{font-size:11.5px;color:var(--muted);margin-top:3px}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+textarea{min-height:110px;font:12.5px/1.45 ui-monospace,Consolas,monospace;resize:vertical;tab-size:2}
+.check{display:flex;gap:8px;align-items:center}
+.check input{width:auto}
+.actioncard{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.actioncard .g{font-size:22px;width:34px;text-align:center}
+.actioncard .grow{flex:1;min-width:0}
+.actioncard small{color:var(--muted);display:block}
+.issue{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:6px 8px;border-radius:8px;margin:4px 0;background:var(--panel2);cursor:pointer}
+.issue.error{border-left:3px solid var(--err)}.issue.warning{border-left:3px solid var(--warn)}.issue.info{border-left:3px solid var(--accent)}
+.combo{display:flex;gap:6px}
+.combo input,.combo select{flex:1}
+.rec{border-color:var(--err)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 30%,transparent)}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:50;overflow:auto}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);width:min(920px,100%);max-height:88vh;display:flex;flex-direction:column}
+.dlg.narrow{width:min(560px,100%)}
+.dlg header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg header h3{margin:0;font-size:16px;flex:1}
+.dlg .body{padding:16px 18px;overflow:auto}
+.dlg footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 12px}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);cursor:pointer;text-align:left;display:flex;gap:10px}
+.card:hover{border-color:var(--accent)}
+.card .g{font-size:24px;line-height:1.1}
+.card b{display:block}
+.card small{color:var(--muted)}
+.gtitle{margin:16px 0 8px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.iconsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.iconsgrid button{border:2px solid transparent;border-radius:10px;background:var(--tile);padding:0;aspect-ratio:1;overflow:hidden}
+.iconsgrid button:hover,.iconsgrid button.on{border-color:var(--accent)}
+.iconsgrid img{width:100%;height:100%;object-fit:cover}
+.studio{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.studio canvas{width:256px;height:256px;border-radius:18px;background:#000}
+.row{display:flex;gap:8px;align-items:center}
+.diff{font:12px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:46vh;overflow:auto}
+.diff div{padding:0 10px;white-space:pre-wrap;word-break:break-all}
+.diff .add{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.diff .del{background:color-mix(in srgb,var(--err) 20%,transparent)}
+.diff .gap{color:var(--muted);text-align:center}
+.list button.item{display:flex;width:100%;text-align:left;gap:10px;border:0;border-bottom:1px solid var(--line);background:transparent;padding:9px 6px;align-items:center}
+.list button.item:hover,.list button.item.on{background:var(--panel2)}
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;max-width:90vw}
+.toast.err{border-color:var(--err)}.toast.ok{border-color:var(--ok)}
+.banner{margin:0 0 14px;padding:10px 14px;border:1px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);display:flex;gap:10px;align-items:center}
+.empty-state{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:1180px){.main{grid-template-columns:220px minmax(0,1fr)}.insp{grid-column:1 / -1;border-left:0;border-top:1px solid var(--line);max-height:50vh}body{overflow:auto}.app{height:auto;min-height:100vh}}
+@media (max-width:720px){.main{grid-template-columns:1fr}.nav{border-right:0;border-bottom:1px solid var(--line);max-height:34vh}.tile{width:92px;height:92px}.studio{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="dot"></div>
-      <div>
-        <h1>CVA-DeckControl</h1>
-        <small>Elgato Mini + DECK ONE</small>
-      </div>
-    </div>
-    <div id="nav"></div>
-  </aside>
-
-  <main class="main">
-    <div class="update-banner" id="update-banner" style="display:none">
-      <span id="update-banner-text"></span>
-      <a id="update-banner-link" href="#" target="_blank" rel="noopener">Ansehen</a>
-      <span class="update-banner-close" id="update-banner-close">&times;</span>
-    </div>
-    <div class="topbar">
-      <div class="crumbs" id="crumbs">Waehle eine Seite links aus</div>
-      <div class="actions">
-        <button class="ghost small" id="btn-restart">Treiber neu starten</button>
-        <button class="primary" id="btn-save">Speichern</button>
-      </div>
-    </div>
-    <div id="content"></div>
-  </main>
-</div>
-
-<div class="overlay" id="overlay"></div>
-<div class="drawer" id="drawer">
-  <div class="drawer-head">
-    <h3 id="drawer-title">Taste bearbeiten</h3>
-    <button class="ghost small" id="drawer-close">Schliessen</button>
-  </div>
-  <div class="drawer-body" id="drawer-body"></div>
-  <div class="drawer-foot">
-    <button class="danger small" id="drawer-clear">Taste leeren</button>
-    <button class="primary" id="drawer-apply">Uebernehmen</button>
+  <div class="top" id="top"></div>
+  <div class="main">
+    <nav class="nav" id="nav" aria-label="Profile und Seiten"></nav>
+    <main class="center" id="center"></main>
+    <aside class="insp" id="insp" aria-label="Taste bearbeiten"></aside>
   </div>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div id="layer"></div>
+<div class="toasts" id="toasts"></div>
 <script>
-const state = { config: null, profiles: [], actionSchema: {}, iconSchema: {}, sounds: [], current: null };
-let editing = null; // { keys, idx, key }
-
-function el(tag, attrs = {}, children = []) {
+"use strict";
+/* ============================ Helfer ============================ */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
     if (k === "class") e.className = v;
-    else if (k === "html") e.innerHTML = v;
+    else if (k === "style" && typeof v === "object") Object.assign(e.style, v);
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else if (v === true) e.setAttribute(k, "");
     else e.setAttribute(k, v);
   }
-  for (const c of [].concat(children)) if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  for (const c of kids.flat(9)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
   return e;
 }
-
-function toast(msg, kind = "ok") {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.className = "toast show " + kind;
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+const TOKEN = $("meta[name=cva-token]").content;
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-CVA-Token": TOKEN }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const clone = o => JSON.parse(JSON.stringify(o));
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+function toast(msg, kind = "", actions = [], ms = 4200) {
+  const t = h("div", { class: "toast " + kind, role: "status" }, h("span", {}, msg), actions.map(a => h("button", { class: "btn small", onclick: () => { t.remove(); a.fn(); } }, a.label)));
+  $("#toasts").append(t);
+  if (ms) setTimeout(() => t.remove(), ms);
 }
 
-async function api(path, opts) {
-  const res = await fetch(path, opts);
-  const data = await res.json();
-  if (!res.ok || data.error) throw new Error(data.error || res.statusText);
-  return data;
+/* ============================ Zustand ============================ */
+const S = {
+  cfg: null, meta: null, saved: "", undo: [], redo: [], issues: [],
+  mode: store.get("cva-mode", "simple"),
+  sel: { dev: "deckone", prof: null, page: 0, key: null, multi: new Set() },
+  clip: null, restartHint: false, openProfiles: new Set(),
+};
+const DEV = { elgato: { cols: 3, count: 6, label: "Elgato Stream Deck Mini" }, deckone: { cols: 5, count: 15, label: "Streamplify DECK ONE" } };
+const isPro = () => S.mode === "pro";
+
+function ensureShape() {
+  S.cfg.elgato ??= { pages: {} }; S.cfg.elgato.pages ??= {};
+  S.cfg.deckone ??= { profiles: {} }; S.cfg.deckone.profiles ??= {};
+}
+function pagesOf(dev, prof) { return dev === "elgato" ? Object.keys(S.cfg.elgato.pages) : (S.cfg.deckone.profiles[prof]?.pages ?? []); }
+function curPage() {
+  const { dev, prof, page } = S.sel;
+  if (dev === "elgato") return S.cfg.elgato.pages[prof] ?? null;
+  return S.cfg.deckone.profiles[prof]?.pages?.[page] ?? null;
+}
+function curKeys() { const p = curPage(); if (!p) return null; p.keys ??= {}; return p.keys; }
+function pageName() {
+  const { dev, prof, page } = S.sel;
+  return dev === "elgato" ? prof : (S.cfg.deckone.profiles[prof]?.pages?.[page]?.name ?? "Seite " + (page + 1));
+}
+function selKey() { const k = curKeys(); return k && S.sel.key != null ? k[S.sel.key] ?? null : null; }
+const actionSpec = t => S.meta.actions[t];
+const actionLabel = t => actionSpec(t)?.label ?? t ?? "—";
+
+function mutate(label, fn) {
+  S.undo.push(JSON.stringify(S.cfg));
+  if (S.undo.length > 60) S.undo.shift();
+  S.redo = [];
+  fn();
+  afterChange();
+}
+function afterChange() { scheduleValidate(); render(); }
+function undo() { if (!S.undo.length) return; S.redo.push(JSON.stringify(S.cfg)); S.cfg = JSON.parse(S.undo.pop()); fixSelection(); afterChange(); }
+function redo() { if (!S.redo.length) return; S.undo.push(JSON.stringify(S.cfg)); S.cfg = JSON.parse(S.redo.pop()); fixSelection(); afterChange(); }
+const dirty = () => JSON.stringify(S.cfg) !== S.saved;
+function fixSelection() {
+  ensureShape();
+  const { dev } = S.sel;
+  const names = dev === "elgato" ? Object.keys(S.cfg.elgato.pages) : Object.keys(S.cfg.deckone.profiles);
+  if (!names.includes(S.sel.prof)) { S.sel.prof = names[0] ?? null; S.sel.page = 0; S.sel.key = null; S.sel.multi.clear(); }
+  if (dev === "deckone" && S.sel.prof && S.sel.page >= pagesOf(dev, S.sel.prof).length) S.sel.page = 0;
 }
 
-async function loadAll() {
-  const data = await api("/api/config");
-  state.config = data.config;
-  state.profiles = data.profiles;
-  state.actionSchema = data.action_schema;
-  state.iconSchema = data.icon_schema;
-  try { state.sounds = (await api("/api/sounds")).sounds; } catch (e) {}
-  renderNav();
+/* ============================ Prüfung ============================ */
+const scheduleValidate = debounce(async () => {
+  try { S.issues = (await api("/api/validate", { config: S.cfg })).issues; } catch { return; }
+  renderTop(); renderBoard(); renderInspector();
+}, 350);
+const keyDepth = path => (path[0] === "elgato" ? 5 : 7);
+function pathKey(path) { return JSON.stringify(path.slice(0, keyDepth(path))); }
+function issuesFor(path) { const k = pathKey(path); return S.issues.filter(i => i.path.length >= keyDepth(i.path) && pathKey(i.path) === k); }
+function keyPath(dev, prof, page, idx) { return dev === "elgato" ? ["elgato", "pages", prof, "keys", Number(idx)] : ["deckone", "profiles", prof, "pages", page, "keys", Number(idx)]; }
+function goto(path) {
+  if (path[0] === "elgato" && path[1] === "pages") S.sel = { dev: "elgato", prof: path[2], page: 0, key: path[4] != null ? String(path[4]) : null, multi: new Set() };
+  else if (path[0] === "deckone" && path[1] === "profiles") {
+    S.sel = { dev: "deckone", prof: path[2], page: path[3] === "pages" ? path[4] : 0, key: path[5] === "keys" && path[6] != null ? String(path[6]) : null, multi: new Set() };
+    S.openProfiles.add(path[2]);
+  } else return;
+  render();
 }
 
+/* ============================ Vorschau ============================ */
+const previewCache = new Map();
+function previewKey(key) { return JSON.stringify({ n: key.name, t: key.title, a: key.action, i: key.icon }); }
+async function previewURL(key, size = 200, fresh = false) {
+  const ck = previewKey(key) + size;
+  if (!fresh && previewCache.has(ck)) return previewCache.get(ck);
+  const p = fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json", "X-CVA-Token": TOKEN }, body: JSON.stringify({ key, size }) })
+    .then(r => r.blob()).then(b => URL.createObjectURL(b)).catch(() => "");
+  if (!fresh) { previewCache.set(ck, p); if (previewCache.size > 400) previewCache.delete(previewCache.keys().next().value); }
+  return p;
+}
+const LIVE_TYPES = new Set(["live_stat", "top_process", "timer"]);
+function fillImg(img, key, size = 200, fresh = false) { previewURL(key, size, fresh).then(u => { if (u) img.src = u; }); }
+setInterval(() => document.querySelectorAll("img[data-live]").forEach(img => { const k = img._key; if (k) previewURL(k, 200, true).then(u => { if (u && img.isConnected) img.src = u; }); }), 5000);
+
+/* ============================ Aufbau ============================ */
+function render() { fixSelection(); renderTop(); renderNav(); renderBoard(); renderInspector(); }
+
+function renderTop() {
+  const errs = S.issues.filter(i => i.level === "error").length, warns = S.issues.length - errs;
+  $("#top").replaceChildren(
+    h("div", { class: "brand" }, h("i"), h("div", {}, "CVA-DeckControl", h("small", {}, "Einstellungen · v" + S.meta.version))),
+    h("div", { class: "seg", role: "group", "aria-label": "Modus" },
+      h("button", { class: S.mode === "simple" ? "on" : "", title: "Geführt, mit Assistent", onclick: () => setMode("simple") }, "Einsteiger"),
+      h("button", { class: S.mode === "pro" ? "on" : "", title: "Alle Werkzeuge, YAML, Mehrfachauswahl", onclick: () => setMode("pro") }, "Profi")),
+    h("button", { class: "btn", title: "Rückgängig (Strg+Z)", disabled: !S.undo.length, onclick: undo }, "↶"),
+    h("button", { class: "btn", title: "Wiederholen (Strg+Y)", disabled: !S.redo.length, onclick: redo }, "↷"),
+    h("button", { class: "btn", onclick: openPalette }, "🔍 Suchen ", h("kbd", {}, "Strg K")),
+    h("span", { class: "spacer" }),
+    h("button", { class: "btn", title: "Probleme in der Konfiguration", onclick: openIssues },
+      "Prüfung ", errs ? h("span", { class: "badge err" }, errs) : "", warns ? h("span", { class: "badge warn" }, warns) : "", !S.issues.length ? h("span", { class: "badge ok" }, "✓") : ""),
+    h("button", { class: "btn", onclick: openHistory }, "🕘 Verlauf"),
+    h("button", { class: "btn", title: "Einstellungen", onclick: openSettings }, "⚙"),
+    isPro() ? h("button", { class: "btn", onclick: openYamlAll }, "{ } YAML") : "",
+    h("button", { class: "btn", title: "Hell/Dunkel", onclick: toggleTheme }, "◐"),
+    h("button", { class: "btn", onclick: restartDriver }, "↻ Treiber neu starten"),
+    h("button", { class: "btn primary", onclick: save }, dirty() ? "● Speichern" : "Speichern"));
+}
+function setMode(m) { S.mode = m; store.set("cva-mode", m); render(); }
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
+  const next = cur === "light" ? "dark" : "light"; document.documentElement.dataset.theme = next; store.set("cva-theme", next);
+}
+
+/* ---------- Navigation ---------- */
+const keepSel = (dev, prof, page = 0) => { S.sel = { dev, prof, page, key: null, multi: new Set() }; render(); };
+function dropZone(dev, prof, page) {
+  return { ondragover: e => { e.preventDefault(); e.currentTarget.classList.add("drop"); }, ondragleave: e => e.currentTarget.classList.remove("drop"),
+    ondrop: e => { e.currentTarget.classList.remove("drop"); dropOnPage(e, dev, prof, page); } };
+}
 function renderNav() {
-  const nav = document.getElementById("nav");
-  nav.innerHTML = "";
-
-  const elgatoGroup = el("div", { class: "nav-group" }, [
-    el("div", { class: "nav-group-title" }, [
-      "Elgato Mini",
-      navBtn("+", "Neue Elgato-Seite", addElgatoPage, "add"),
-    ]),
-  ]);
-  const elgatoPages = state.config.elgato?.pages || {};
-  for (const pname of Object.keys(elgatoPages)) {
-    elgatoGroup.appendChild(navItem(pname, "#38bdf8", () => selectPage("elgato", pname, null), false, [
-      navBtn("✎", "Seite umbenennen", () => renameElgatoPage(pname)),
-      navBtn("✕", "Seite loeschen", () => deleteElgatoPage(pname), "danger"),
-    ]));
+  const nav = $("#nav"); nav.replaceChildren();
+  nav.append(h("div", { class: "navhead" }, "Elgato Mini", h("button", { class: "iconbtn", title: "Neue Mini-Seite", onclick: addElgatoPage }, "＋")));
+  for (const name of Object.keys(S.cfg.elgato.pages)) {
+    const on = S.sel.dev === "elgato" && S.sel.prof === name;
+    nav.append(h("div", { class: "navitem" + (on ? " on" : ""), tabindex: 0, onclick: () => keepSel("elgato", name), ...dropZone("elgato", name, 0) },
+      h("span", { class: "grow" }, name), h("span", { class: "acts" },
+        h("button", { class: "iconbtn", title: "Umbenennen", onclick: e => { e.stopPropagation(); renameElgato(name); } }, "✎"),
+        h("button", { class: "iconbtn", title: "Löschen", onclick: e => { e.stopPropagation(); deleteElgato(name); } }, "✕"))));
   }
-  nav.appendChild(elgatoGroup);
-
-  const deckGroup = el("div", { class: "nav-group" }, [
-    el("div", { class: "nav-group-title" }, [
-      "DECK ONE Profile",
-      navBtn("+", "Neues Profil", addDeckoneProfile, "add"),
-    ]),
-  ]);
-  const profiles = state.config.deckone?.profiles || {};
-  for (const [pname, pdata] of Object.entries(profiles)) {
-    const color = pdata.color || "#94a3b8";
-    const item = navItem(pname, color, () => toggleProfile(pname), false, [
-      navBtn("+", "Seite hinzufuegen", (e) => { e.stopPropagation(); addDeckonePage(pname); }),
-      navBtn("✎", "Profil umbenennen", (e) => { e.stopPropagation(); renameDeckoneProfile(pname); }),
-      navBtn("✕", "Profil loeschen", (e) => { e.stopPropagation(); deleteDeckoneProfile(pname); }, "danger"),
-    ]);
-    const sub = el("div", { class: "nav-sub", id: "sub-" + cssSafe(pname), style: "display:none" });
-    (pdata.pages || []).forEach((page, i) => {
-      sub.appendChild(navItem(page.name || ("Seite " + (i + 1)), color, () => selectPage("deckone", pname, i), true, [
-        navBtn("✎", "Seite umbenennen", (e) => { e.stopPropagation(); renameDeckonePage(pname, i); }),
-        navBtn("✕", "Seite loeschen", (e) => { e.stopPropagation(); deleteDeckonePage(pname, i); }, "danger"),
-      ]));
-    });
-    deckGroup.appendChild(item);
-    deckGroup.appendChild(sub);
-  }
-  nav.appendChild(deckGroup);
-}
-
-function cssSafe(s) { return s.replace(/[^a-z0-9]/gi, "_"); }
-
-function navBtn(glyph, title, onClick, extraClass = "") {
-  return el("span", { class: "nav-btn " + extraClass, title, onclick: (e) => { e.stopPropagation(); onClick(e); } }, glyph);
-}
-
-function navItem(label, color, onClick, small = false, extraBtns = []) {
-  const item = el("div", { class: "nav-item", onclick: onClick }, [
-    el("span", { class: "label" }, [el("span", { class: "swatch", style: `background:${color}` }), " " + label]),
-    el("div", { class: "nav-item-btns" }, extraBtns),
-  ]);
-  item.style.fontSize = small ? "12.5px" : "13.5px";
-  return item;
-}
-
-function toggleProfile(pname) {
-  const sub = document.getElementById("sub-" + cssSafe(pname));
-  if (sub) sub.style.display = sub.style.display === "none" ? "flex" : "none";
-}
-
-function expandProfile(pname) {
-  const sub = document.getElementById("sub-" + cssSafe(pname));
-  if (sub) sub.style.display = "flex";
-}
-
-function resetContent() {
-  state.current = null;
-  document.getElementById("content").innerHTML = "";
-  document.getElementById("crumbs").textContent = "Waehle eine Seite links aus";
-}
-
-// -- Seiten-/Profil-Verwaltung --------------------------------------------
-
-function addElgatoPage() {
-  const id = (prompt("Interner Seiten-Key (z.B. modi_extra, keine Leerzeichen/Umlaute):") || "").trim();
-  if (!id) return;
-  state.config.elgato = state.config.elgato || { pages: {} };
-  state.config.elgato.pages = state.config.elgato.pages || {};
-  if (state.config.elgato.pages[id]) { toast("Seite existiert bereits", "err"); return; }
-  state.config.elgato.pages[id] = { keys: {} };
-  toast("Elgato-Seite angelegt - fuer Erreichbarkeit page_next/previous-Taste ergaenzen (noch nicht gespeichert)");
-  renderNav();
-}
-
-function renameElgatoPage(pname) {
-  const newId = (prompt("Neuer interner Key fuer Seite '" + pname + "':", pname) || "").trim();
-  if (!newId || newId === pname) return;
-  if (state.config.elgato.pages[newId]) { toast("Ziel-Key existiert bereits", "err"); return; }
-  state.config.elgato.pages[newId] = state.config.elgato.pages[pname];
-  delete state.config.elgato.pages[pname];
-  if (state.current?.device === "elgato" && state.current.pageName === pname) resetContent();
-  toast("Seite umbenannt (noch nicht gespeichert)");
-  renderNav();
-}
-
-function deleteElgatoPage(pname) {
-  if (!confirm(`Elgato-Seite '${pname}' wirklich loeschen?`)) return;
-  delete state.config.elgato.pages[pname];
-  if (state.current?.device === "elgato" && state.current.pageName === pname) resetContent();
-  toast("Seite geloescht (noch nicht gespeichert)");
-  renderNav();
-}
-
-function addDeckoneProfile() {
-  const id = (prompt("Interner Profil-Key (z.B. buero, keine Leerzeichen/Umlaute):") || "").trim();
-  if (!id) return;
-  state.config.deckone = state.config.deckone || { profiles: {} };
-  state.config.deckone.profiles = state.config.deckone.profiles || {};
-  if (state.config.deckone.profiles[id]) { toast("Profil existiert bereits", "err"); return; }
-  const color = (prompt("Farbe (Hex, z.B. #38BDF8):", "#38BDF8") || "#94a3b8").trim();
-  const pageName = (prompt("Anzeigename der ersten Seite:", "Seite 1") || "Seite 1").trim();
-  state.config.deckone.profiles[id] = { color, pages: [{ name: pageName, keys: {} }] };
-  state.profiles = Object.keys(state.config.deckone.profiles);
-  toast("Profil angelegt - fuer Erreichbarkeit eine switch_profile-Taste auf einer Elgato-Seite anlegen (noch nicht gespeichert)");
-  renderNav();
-}
-
-function renameDeckoneProfile(oldName) {
-  const newName = (prompt("Neuer interner Profil-Key:", oldName) || "").trim();
-  if (!newName || newName === oldName) return;
-  if (state.config.deckone.profiles[newName]) { toast("Ziel-Key existiert bereits", "err"); return; }
-  state.config.deckone.profiles[newName] = state.config.deckone.profiles[oldName];
-  delete state.config.deckone.profiles[oldName];
-  let updated = 0;
-  for (const page of Object.values(state.config.elgato?.pages || {})) {
-    for (const key of Object.values(page.keys || {})) {
-      if (key?.action?.type === "switch_profile" && key.action.profile === oldName) { key.action.profile = newName; updated++; }
-    }
-  }
-  state.profiles = Object.keys(state.config.deckone.profiles);
-  if (state.current?.device === "deckone" && state.current.profile === oldName) resetContent();
-  toast(`Profil umbenannt${updated ? `, ${updated} switch_profile-Taste(n) aktualisiert` : ""} (noch nicht gespeichert)`);
-  renderNav();
-}
-
-function deleteDeckoneProfile(pname) {
-  const refs = [];
-  for (const [ename, page] of Object.entries(state.config.elgato?.pages || {})) {
-    for (const [idx, key] of Object.entries(page.keys || {})) {
-      if (key?.action?.type === "switch_profile" && key.action.profile === pname) refs.push(`${ename}#${idx}`);
-    }
-  }
-  const warn = refs.length ? `\n\nAchtung: ${refs.length} switch_profile-Taste(n) zeigen noch auf dieses Profil (${refs.join(", ")}) und laufen danach ins Leere.` : "";
-  if (!confirm(`Profil '${pname}' wirklich loeschen?${warn}`)) return;
-  delete state.config.deckone.profiles[pname];
-  state.profiles = Object.keys(state.config.deckone.profiles);
-  if (state.current?.device === "deckone" && state.current.profile === pname) resetContent();
-  toast("Profil geloescht (noch nicht gespeichert)");
-  renderNav();
-}
-
-function addDeckonePage(profileName) {
-  const pdata = state.config.deckone.profiles[profileName];
-  const name = prompt("Anzeigename der neuen Seite:", "Seite " + (pdata.pages.length + 1));
-  if (name === null) return;
-  pdata.pages.push({ name: name || ("Seite " + (pdata.pages.length + 1)), keys: {} });
-
-  const setIfFree = (page, idx, type) => {
-    if (page.keys[idx]) return false;
-    page.keys[idx] = { name: type, title: "", action: { type }, icon: { type: "generated" } };
-    return true;
-  };
-  let wired = true;
-  if (pdata.pages.length === 2) {
-    wired = setIfFree(pdata.pages[0], 14, "page_next") && setIfFree(pdata.pages[1], 14, "page_previous");
-  } else {
-    pdata.pages.forEach(p => {
-      wired = setIfFree(p, 13, "page_previous") && wired;
-      wired = setIfFree(p, 14, "page_next") && wired;
+  nav.append(h("div", { class: "navhead" }, "DECK ONE Profile", h("button", { class: "iconbtn", title: "Neues Profil", onclick: addProfile }, "＋")));
+  for (const [pname, prof] of Object.entries(S.cfg.deckone.profiles)) {
+    const profOn = S.sel.dev === "deckone" && S.sel.prof === pname;
+    const open = S.openProfiles.has(pname) || profOn;
+    nav.append(h("div", { class: "navitem" + (profOn ? " on" : ""), tabindex: 0,
+      onclick: () => { if (S.openProfiles.has(pname) && profOn) S.openProfiles.delete(pname); else S.openProfiles.add(pname); keepSel("deckone", pname); } },
+      h("span", { class: "dot", style: { background: prof.color || "#64748b" } }), h("span", { class: "grow" }, pname),
+      h("span", { class: "acts" },
+        h("button", { class: "iconbtn", title: "Seite hinzufügen", onclick: e => { e.stopPropagation(); addPage(pname); } }, "＋"),
+        h("button", { class: "iconbtn", title: "Profil bearbeiten", onclick: e => { e.stopPropagation(); editProfile(pname); } }, "✎"),
+        h("button", { class: "iconbtn", title: "Profil duplizieren", onclick: e => { e.stopPropagation(); duplicateProfile(pname); } }, "⧉"),
+        h("button", { class: "iconbtn", title: "Profil löschen", onclick: e => { e.stopPropagation(); deleteProfile(pname); } }, "✕"))));
+    if (open) (prof.pages ?? []).forEach((pg, i) => {
+      const on = profOn && S.sel.page === i;
+      nav.append(h("div", { class: "navitem sub" + (on ? " on" : ""), tabindex: 0, onclick: () => keepSel("deckone", pname, i), ...dropZone("deckone", pname, i) },
+        h("span", { class: "grow" }, pg.name || "Seite " + (i + 1)),
+        h("span", { class: "acts" },
+          i > 0 ? h("button", { class: "iconbtn", title: "Nach oben", onclick: e => { e.stopPropagation(); movePage(pname, i, -1); } }, "↑") : "",
+          i < prof.pages.length - 1 ? h("button", { class: "iconbtn", title: "Nach unten", onclick: e => { e.stopPropagation(); movePage(pname, i, 1); } }, "↓") : "",
+          h("button", { class: "iconbtn", title: "Umbenennen", onclick: e => { e.stopPropagation(); renamePage(pname, i); } }, "✎"),
+          h("button", { class: "iconbtn", title: "Duplizieren", onclick: e => { e.stopPropagation(); duplicatePage(pname, i); } }, "⧉"),
+          h("button", { class: "iconbtn", title: "Löschen", onclick: e => { e.stopPropagation(); deletePage(pname, i); } }, "✕"))));
     });
   }
-  toast(wired
-    ? "Seite angelegt, Navigation automatisch verdrahtet (noch nicht gespeichert)"
-    : "Seite angelegt - Navigations-Tasten (13/14) waren teils belegt, bitte pruefen (noch nicht gespeichert)");
-  renderNav();
-  expandProfile(profileName);
 }
-
-function renameDeckonePage(profileName, pageIndex) {
-  const page = state.config.deckone.profiles[profileName].pages[pageIndex];
-  const name = prompt("Neuer Anzeigename:", page.name || "");
-  if (name === null) return;
-  page.name = name;
-  if (state.current?.device === "deckone" && state.current.profile === profileName && state.current.pageIndex === pageIndex) {
-    document.getElementById("crumbs").innerHTML = `<b>DECK ONE</b> &rsaquo; ${profileName} &rsaquo; ${name}`;
-  }
-  toast("Seite umbenannt (noch nicht gespeichert)");
-  renderNav();
-  expandProfile(profileName);
+function uniqueName(base, taken) { if (!taken.includes(base)) return base; let n = 2; while (taken.includes(`${base} ${n}`)) n++; return `${base} ${n}`; }
+function addElgatoPage() { const n = prompt("Name der neuen Mini-Seite:", "modi_neu"); if (!n) return; mutate("Seite", () => { S.cfg.elgato.pages[uniqueName(n.trim(), Object.keys(S.cfg.elgato.pages))] = { keys: {} }; }); }
+function renameElgato(old) {
+  const n = prompt("Neuer Name:", old); if (!n || n === old) return;
+  mutate("Umbenennen", () => { const out = {}; for (const [k, v] of Object.entries(S.cfg.elgato.pages)) out[k === old ? n.trim() : k] = v; S.cfg.elgato.pages = out; if (S.sel.prof === old) S.sel.prof = n.trim(); });
 }
-
-function deleteDeckonePage(profileName, pageIndex) {
-  const pdata = state.config.deckone.profiles[profileName];
-  if (pdata.pages.length <= 1) { toast("Letzte Seite eines Profils kann nicht geloescht werden", "err"); return; }
-  if (!confirm(`Seite '${pdata.pages[pageIndex].name || pageIndex}' wirklich loeschen?`)) return;
-  pdata.pages.splice(pageIndex, 1);
-  if (state.current?.device === "deckone" && state.current.profile === profileName) resetContent();
-  toast("Seite geloescht (noch nicht gespeichert)");
-  renderNav();
-  expandProfile(profileName);
+function deleteElgato(name) { if (!confirm(`Seite „${name}“ samt allen Tasten löschen?`)) return; mutate("Löschen", () => { delete S.cfg.elgato.pages[name]; }); }
+function addProfile() {
+  const n = prompt("Name des neuen Profils (z. B. spiele):"); if (!n) return;
+  const name = uniqueName(n.trim(), Object.keys(S.cfg.deckone.profiles));
+  mutate("Profil", () => { S.cfg.deckone.profiles[name] = { color: "#4da3ff", pages: [{ name: "Seite 1", keys: {} }] }; S.sel = { dev: "deckone", prof: name, page: 0, key: null, multi: new Set() }; S.openProfiles.add(name); });
+  toast("Profil angelegt. Damit du es erreichst, lege auf dem Mini oder einer anderen Seite eine Taste „Profil wechseln“ dafür an.", "", [], 7000);
 }
-
-function selectPage(device, profileOrPageName, pageIndex) {
-  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-  event?.currentTarget?.classList.add("active");
-
-  let keys, title, cols;
-  if (device === "elgato") {
-    keys = state.config.elgato.pages[profileOrPageName].keys;
-    title = `<b>Elgato Mini</b> &rsaquo; ${profileOrPageName}`;
-    cols = 6;
-    state.current = { device: "elgato", pageName: profileOrPageName };
-  } else {
-    const page = state.config.deckone.profiles[profileOrPageName].pages[pageIndex];
-    keys = page.keys;
-    title = `<b>DECK ONE</b> &rsaquo; ${profileOrPageName} &rsaquo; ${page.name || "Seite " + (pageIndex + 1)}`;
-    cols = 5;
-    state.current = { device: "deckone", profile: profileOrPageName, pageIndex };
-  }
-  document.getElementById("crumbs").innerHTML = title;
-  renderKeyGrid(keys, cols);
+function editProfile(name) {
+  const prof = S.cfg.deckone.profiles[name];
+  const nameIn = h("input", { type: "text", value: name }), colorIn = h("input", { type: "color", value: prof.color || "#4da3ff", style: { width: "60px", height: "34px" } });
+  dialog("Profil bearbeiten", h("div", {}, h("div", { class: "field" }, h("label", {}, "Name"), nameIn), h("div", { class: "field" }, h("label", {}, "Farbe"), colorIn)), [
+    { label: "Abbrechen" }, { label: "Übernehmen", primary: true, fn: () => {
+      const nn = nameIn.value.trim() || name;
+      mutate("Profil", () => {
+        const out = {}; for (const [k, v] of Object.entries(S.cfg.deckone.profiles)) out[k === name ? nn : k] = v;
+        S.cfg.deckone.profiles = out; out[nn].color = colorIn.value;
+        if (nn !== name) { renameProfileRefs(name, nn); if (S.sel.prof === name) S.sel.prof = nn; if (S.cfg.deckone.active_profile === name) S.cfg.deckone.active_profile = nn; }
+      }); } }]);
 }
-
-function renderKeyGrid(keys, cols) {
-  const content = document.getElementById("content");
-  content.innerHTML = "";
-  const wrap = el("div", { class: "card grid-wrap" });
-  const grid = el("div", { class: "keygrid" });
-  grid.style.setProperty("--cols", cols);
-  const numKeys = cols === 6 ? 6 : 15;
-  for (let i = 0; i < numKeys; i++) {
-    const key = keys[i];
-    const actionType = key?.action?.type || "none";
-    const tile = el("div", { class: "key" + (key ? "" : " empty"), onclick: () => openEditor(keys, i, key) }, [
-      el("span", { class: "idx" }, String(i)),
-      el("div", { class: "icon-dot type-" + actionType }, glyphFor(actionType)),
-      el("div", { class: "ttl" }, key ? (key.title || key.name || actionType) : "leer"),
-    ]);
-    grid.appendChild(tile);
-  }
-  wrap.appendChild(grid);
-  content.appendChild(wrap);
+function renameProfileRefs(old, nn) {
+  const fix = keys => Object.values(keys || {}).forEach(k => { for (const a of [k?.action, k?.action_long]) if (a?.type === "switch_profile" && a.profile === old) a.profile = nn; });
+  Object.values(S.cfg.elgato.pages).forEach(p => fix(p.keys));
+  Object.values(S.cfg.deckone.profiles).forEach(p => (p.pages || []).forEach(pg => fix(pg.keys)));
+  const aps = S.cfg.auto_profile_switch?.apps; if (aps) for (const a of Object.keys(aps)) if (aps[a] === old) aps[a] = nn;
 }
-
-function glyphFor(type) {
-  const map = {
-    hotkey: "⌨", open: "▸", open_sequence: "▸▸", website: "🌐", switch_profile: "⇄",
-    page_next: "›", page_previous: "‹", live_stat: "◔", ha_sensor: "◔", ha_toggle: "⏻",
-    ha_cover: "▤", app_volume: "🔊", timer: "◷", live_view_toggle: "📺", open_gui: "⚙", unmapped: "?", none: "+",
-    layout_start: "▦", layout_arrange: "▦", layout_focus: "◫", layout_page: "⇆", layout_maximize: "⛶", layout_stop: "■",
-  };
-  return map[type] || "•";
+function duplicateProfile(name) { mutate("Profil duplizieren", () => { S.cfg.deckone.profiles[uniqueName(name + " Kopie", Object.keys(S.cfg.deckone.profiles))] = clone(S.cfg.deckone.profiles[name]); }); }
+function deleteProfile(name) {
+  const refs = []; const scan = (keys, where) => Object.values(keys || {}).forEach(k => { if (k?.action?.type === "switch_profile" && k.action.profile === name) refs.push(where); });
+  Object.entries(S.cfg.elgato.pages).forEach(([n, p]) => scan(p.keys, "Mini › " + n));
+  Object.entries(S.cfg.deckone.profiles).forEach(([n, p]) => (p.pages || []).forEach((pg, i) => scan(pg.keys, n + " › " + (pg.name || i + 1))));
+  if (!confirm(`Profil „${name}“ mit allen Seiten löschen?` + (refs.length ? `\n\nTasten, die darauf zeigen (${refs.length}), werden dadurch wirkungslos:\n• ` + [...new Set(refs)].slice(0, 6).join("\n• ") : ""))) return;
+  mutate("Profil löschen", () => { delete S.cfg.deckone.profiles[name]; });
 }
+function addPage(pname) { mutate("Seite", () => { const p = S.cfg.deckone.profiles[pname]; p.pages ??= []; p.pages.push({ name: "Seite " + (p.pages.length + 1), keys: {} }); S.sel = { dev: "deckone", prof: pname, page: p.pages.length - 1, key: null, multi: new Set() }; S.openProfiles.add(pname); }); }
+function renamePage(pname, i) { const pg = S.cfg.deckone.profiles[pname].pages[i]; const n = prompt("Name der Seite:", pg.name || ""); if (n != null) mutate("Umbenennen", () => { pg.name = n.trim(); }); }
+function duplicatePage(pname, i) { mutate("Seite duplizieren", () => { const pages = S.cfg.deckone.profiles[pname].pages; pages.splice(i + 1, 0, clone(pages[i])); }); }
+function movePage(pname, i, d) { mutate("Seite verschieben", () => { const pages = S.cfg.deckone.profiles[pname].pages;[pages[i], pages[i + d]] = [pages[i + d], pages[i]]; if (S.sel.prof === pname && S.sel.page === i) S.sel.page = i + d; }); }
+function deletePage(pname, i) { const pages = S.cfg.deckone.profiles[pname].pages; if (!confirm(`Seite „${pages[i].name || i + 1}“ löschen?`)) return; mutate("Seite löschen", () => { pages.splice(i, 1); if (S.sel.page >= pages.length) S.sel.page = Math.max(0, pages.length - 1); }); }
 
-// -- Editor drawer -----------------------------------------------------
-
-function openEditor(keys, idx, key) {
-  editing = { keys, idx, key: key ? JSON.parse(JSON.stringify(key)) : null };
-  const overlay = document.getElementById("overlay");
-  const drawer = document.getElementById("drawer");
-  overlay.classList.add("open");
-  drawer.classList.add("open");
-  document.getElementById("drawer-title").textContent = `Taste ${idx}`;
-  renderEditorForm();
-  overlay.onclick = closeEditor;
-  document.getElementById("drawer-close").onclick = closeEditor;
+/* ---------- Gerät / Tasten ---------- */
+function fmtVk(a) { const n = S.meta.vk_names[String(a.vkeycode)] || ("VK" + a.vkeycode); return [a.ctrl && "Ctrl", a.shift && "Shift", a.alt && "Alt", n.length === 1 ? n.toUpperCase() : n].filter(Boolean).join("+"); }
+function actionSummary(a) {
+  if (!a?.type) return "";
+  const f = actionSpec(a.type)?.fields?.[0]; let v = f ? a[f.name] : "";
+  if (a.type === "hotkey" && !a.keys && a.vkeycode) v = fmtVk(a);
+  return actionLabel(a.type) + (v ? ": " + (Array.isArray(v) ? v.length + " Schritte" : v) : "");
 }
-
-function closeEditor() {
-  document.getElementById("overlay").classList.remove("open");
-  document.getElementById("drawer").classList.remove("open");
-  editing = null;
+function renderBoard() {
+  const c = $("#center"); c.replaceChildren();
+  const keys = curKeys();
+  if (!keys) { c.append(h("div", { class: "empty-state" }, "Wähle links ein Profil oder lege ein neues an.")); return; }
+  const { dev, prof } = S.sel, info = DEV[dev], pages = pagesOf(dev, prof);
+  c.append(h("div", { class: "crumbs" }, h("h2", {}, dev === "elgato" ? prof : `${prof} › ${pageName()}`), h("span", { class: "muted" }, info.label),
+    dev === "deckone" && pages.length > 1 ? h("span", { class: "muted" }, `Seite ${S.sel.page + 1} von ${pages.length}`) : ""));
+  if (S.restartHint) c.append(h("div", { class: "banner" }, "Gespeichert. Damit die Änderungen auf dem Gerät erscheinen, muss der Treiber neu gestartet werden.", h("button", { class: "btn primary small", onclick: restartDriver }, "Jetzt neu starten")));
+  if (S.sel.multi.size > 1) c.append(h("div", { class: "selbar" }, `${S.sel.multi.size} Tasten ausgewählt`, h("button", { class: "btn small", onclick: copySelection }, "Kopieren"),
+    h("button", { class: "btn small danger", onclick: deleteSelection }, "Löschen"), h("button", { class: "btn small ghost", onclick: () => { S.sel.multi.clear(); renderBoard(); renderInspector(); } }, "Auswahl aufheben")));
+  const grid = h("div", { class: "grid", style: { gridTemplateColumns: `repeat(${info.cols}, auto)` } });
+  for (let i = 0; i < info.count; i++) grid.append(tile(String(i), keys[String(i)], dev));
+  c.append(h("div", { class: "device" }, grid));
+  c.append(h("div", { class: "hint" }, isPro()
+    ? "Klick = auswählen · Strg/Umschalt+Klick = mehrere · Ziehen = tauschen (Strg = kopieren, auf eine Seite links = verschieben) · Strg+C/V/D = kopieren/einfügen/duplizieren · Entf = löschen · Pfeiltasten = wandern"
+    : "Klicke auf eine Taste, um sie zu bearbeiten, oder auf ein leeres Feld, um eine neue Taste anzulegen. Tasten lassen sich mit der Maus verschieben."));
+  const prefix = JSON.stringify(keyPath(dev, prof, S.sel.page, 0).slice(0, dev === "elgato" ? 3 : 5)).slice(0, -1);
+  const pageIssues = S.issues.filter(i => i.path.length < keyDepth(i.path) && JSON.stringify(i.path).startsWith(prefix));
+  if (pageIssues.length) c.append(h("div", { style: { marginTop: "12px", maxWidth: "720px" } }, pageIssues.map(issueRow)));
 }
-
-function collectAllKeys() {
-  const out = [];
-  const elgatoPages = state.config.elgato?.pages || {};
-  for (const [pname, page] of Object.entries(elgatoPages)) {
-    for (const key of Object.values(page.keys || {})) {
-      if (!key?.action?.type) continue;
-      out.push({ label: `Elgato Mini / ${pname} / ${key.title || key.name || key.action.type}`, key });
+function tile(idx, key, dev) {
+  const path = keyPath(dev, S.sel.prof, S.sel.page, idx), iss = issuesFor(path);
+  const worst = iss.some(i => i.level === "error") ? "err" : iss.some(i => i.level === "warning") ? "warn" : "";
+  const cls = "tile" + (dev === "elgato" ? " elgato" : "") + (key ? "" : " empty") + (S.sel.key === idx ? " sel" : "") + (S.sel.multi.has(idx) ? " multi" : "");
+  const el = h("div", { class: cls, tabindex: 0, draggable: !!key, role: "button", "aria-label": key ? `Taste ${Number(idx) + 1}: ${key.title || key.name || ""}` : `Leere Taste ${Number(idx) + 1}`,
+    onclick: e => clickTile(e, idx, key), onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clickTile(e, idx, key); } },
+    ondragstart: e => { e.dataTransfer.setData("text/plain", JSON.stringify({ from: idx, dev, prof: S.sel.prof, page: S.sel.page })); e.dataTransfer.effectAllowed = "copyMove"; },
+    ondragover: e => { e.preventDefault(); el.classList.add("dragover"); }, ondragleave: () => el.classList.remove("dragover"),
+    ondrop: e => { el.classList.remove("dragover"); dropOnTile(e, idx); } });
+  if (key) {
+    const img = h("img", { alt: "", width: 118, height: 118 }); img._key = key; if (LIVE_TYPES.has(key.action?.type)) img.dataset.live = "1";
+    fillImg(img, key); el.append(img);
+    if (isPro()) el.append(h("span", { class: "idx" }, Number(idx) + 1), h("span", { class: "chip" }, actionLabel(key.action?.type)));
+    if (worst) el.append(h("span", { class: "flag " + worst, title: iss.map(i => i.message).join("\n") }));
+  } else el.append("＋");
+  return el;
+}
+function clickTile(e, idx, key) {
+  if (isPro() && (e.ctrlKey || e.metaKey)) { if (S.sel.multi.has(idx)) S.sel.multi.delete(idx); else S.sel.multi.add(idx); if (S.sel.key != null) S.sel.multi.add(S.sel.key); renderBoard(); renderInspector(); return; }
+  if (isPro() && e.shiftKey && S.sel.key != null) { const a = Number(S.sel.key), b = Number(idx); S.sel.multi = new Set(); for (let i = Math.min(a, b); i <= Math.max(a, b); i++) S.sel.multi.add(String(i)); renderBoard(); renderInspector(); return; }
+  S.sel.multi.clear(); S.sel.key = idx;
+  if (!key) { renderBoard(); renderInspector(); openPicker(S.sel.dev, k => mutate("Neue Taste", () => { curKeys()[idx] = k; })); return; }
+  renderBoard(); renderInspector();
+}
+function dropOnTile(e, to) {
+  let d; try { d = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return; }
+  if (!d || d.dev !== S.sel.dev || d.prof !== S.sel.prof || d.page !== S.sel.page || d.from === to) return;
+  const keys = curKeys();
+  mutate("Taste verschieben", () => {
+    if (e.ctrlKey || e.metaKey) keys[to] = clone(keys[d.from]);
+    else { const a = keys[d.from], b = keys[to]; if (b) keys[d.from] = b; else delete keys[d.from]; keys[to] = a; }
+    S.sel.key = to;
+  });
+}
+function dropOnPage(e, dev, prof, page) {
+  let d; try { d = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return; }
+  if (!d || d.dev !== dev || (d.prof === prof && d.page === page)) return;
+  const src = d.dev === "elgato" ? S.cfg.elgato.pages[d.prof]?.keys : S.cfg.deckone.profiles[d.prof]?.pages?.[d.page]?.keys;
+  const dst = dev === "elgato" ? S.cfg.elgato.pages[prof] : S.cfg.deckone.profiles[prof]?.pages?.[page];
+  if (!src?.[d.from] || !dst) return; dst.keys ??= {};
+  const free = [...Array(DEV[dev].count).keys()].map(String).find(i => !dst.keys[i]);
+  if (free == null) { toast("Auf dieser Seite ist kein Platz mehr.", "err"); return; }
+  const copy = e.ctrlKey || e.metaKey;
+  mutate("Taste verschieben", () => { dst.keys[free] = clone(src[d.from]); if (!copy) delete src[d.from]; if (S.sel.key === d.from) S.sel.key = null; });
+  toast("Taste " + (copy ? "kopiert" : "verschoben") + " nach „" + (dst.name || prof) + "“");
+}
+function selectedIdxs() { return S.sel.multi.size > 1 ? [...S.sel.multi].sort((a, b) => a - b) : (S.sel.key != null && selKey() ? [S.sel.key] : []); }
+function copySelection() {
+  const keys = curKeys(), ids = selectedIdxs(); if (!ids.length) return;
+  S.clip = ids.map(i => ({ off: Number(i) - Number(ids[0]), key: clone(keys[i]) }));
+  try { navigator.clipboard?.writeText(JSON.stringify(S.clip.map(c => c.key), null, 1)); } catch {}
+  toast(ids.length + " Taste(n) kopiert");
+}
+function pasteClip() {
+  if (!S.clip) return; const keys = curKeys(), max = DEV[S.sel.dev].count; if (!keys) return;
+  mutate("Einfügen", () => {
+    const start = S.sel.key != null ? Number(S.sel.key) : 0;
+    for (const c of S.clip) {
+      let pos = start + c.off; if (pos >= max || keys[pos]) pos = [...Array(max).keys()].find(i => !keys[i]); if (pos == null) break;
+      keys[String(pos)] = clone(c.key); S.sel.key = String(pos);
     }
+  });
+}
+function deleteSelection() {
+  const ids = selectedIdxs(); if (!ids.length) return;
+  if (ids.length > 1 && !confirm(ids.length + " Tasten löschen?")) return;
+  mutate("Löschen", () => { const keys = curKeys(); ids.forEach(i => delete keys[i]); S.sel.multi.clear(); S.sel.key = null; });
+}
+function duplicateKey() {
+  const keys = curKeys(), i = S.sel.key; if (!keys?.[i]) return;
+  const all = [...Array(DEV[S.sel.dev].count).keys()], free = all.find(n => !keys[n] && n > Number(i)) ?? all.find(n => !keys[n]);
+  if (free == null) return toast("Kein freier Platz.", "err");
+  mutate("Duplizieren", () => { keys[String(free)] = clone(keys[i]); S.sel.key = String(free); });
+}
+
+/* ---------- Inspektor ---------- */
+function issueRow(i) { return h("div", { class: "issue " + i.level, onclick: () => goto(i.path) }, h("span", {}, i.level === "error" ? "⛔" : i.level === "warning" ? "⚠" : "ℹ"), h("div", {}, h("div", {}, i.message), i.hint ? h("div", { style: { color: "var(--muted)" } }, i.hint) : "")); }
+function renderInspector() {
+  const el = $("#insp"); el.replaceChildren();
+  const key = selKey();
+  if (S.sel.multi.size > 1) { el.append(h("div", { class: "pad" }, h("h3", {}, "Mehrfachauswahl"), h("p", {}, S.sel.multi.size + " Tasten ausgewählt. Kopieren und Löschen steht über dem Gerät; Ziehen verschiebt sie."))); return; }
+  if (!key) {
+    el.append(h("div", { class: "pad" }, h("h3", {}, "Keine Taste gewählt"), h("p", { style: { color: "var(--muted)" } }, "Klicke eine Taste an oder ein leeres Feld, um eine neue zu erstellen."),
+      isPro() ? h("div", {}, h("h3", { style: { marginTop: "20px" } }, "Profi-Werkzeuge"), h("button", { class: "btn", onclick: openReplace }, "Suchen & Ersetzen"), " ", h("button", { class: "btn", onclick: openYamlPage }, "Seite als YAML")) : ""));
+    return;
   }
-  const profiles = state.config.deckone?.profiles || {};
-  for (const [pname, pdata] of Object.entries(profiles)) {
-    (pdata.pages || []).forEach((page, pi) => {
-      for (const key of Object.values(page.keys || {})) {
-        if (!key?.action?.type) continue;
-        out.push({ label: `${pname} / ${page.name || "Seite " + (pi + 1)} / ${key.title || key.name || key.action.type}`, key });
+  const idx = S.sel.key, path = keyPath(S.sel.dev, S.sel.prof, S.sel.page, idx), iss = issuesFor(path);
+  const set = (label, fn) => mutate(label, () => fn(key));
+  const img = h("img", { alt: "Vorschau", width: 100, height: 100 }); img._key = key; if (LIVE_TYPES.has(key.action?.type)) img.dataset.live = "1"; fillImg(img, key);
+  const nameIn = h("input", { type: "text", value: key.title || key.name || "", placeholder: "Beschriftung auf der Taste", "aria-label": "Name" });
+  nameIn.addEventListener("change", () => set("Name", k => { k.name = nameIn.value; k.title = nameIn.value; }));
+  el.append(h("div", { class: "sec" }, h("div", { class: "prev" }, img, h("div", { style: { flex: 1 } },
+    h("div", { class: "field", style: { margin: 0 } }, h("label", {}, "Name der Taste"), nameIn),
+    h("div", { class: "row", style: { marginTop: "8px" } }, h("button", { class: "btn small", onclick: () => openIconPicker(key) }, "🎨 Bild ändern"), isPro() ? h("span", { style: { color: "var(--muted)" } }, "Taste " + (Number(idx) + 1)) : "")))));
+  if (iss.length) el.append(h("div", { class: "sec" }, h("h3", {}, "Hinweise"), iss.map(issueRow)));
+  const a = key.action ??= {}, spec = actionSpec(a.type);
+  el.append(h("div", { class: "sec" }, h("h3", {}, "Was soll die Taste tun?"),
+    h("div", { class: "actioncard" }, h("div", { class: "g" }, spec?.glyph || "?"), h("div", { class: "grow" }, h("b", {}, spec?.label || a.type || "Keine Aktion"), h("small", {}, spec?.desc || "")),
+      h("button", { class: "btn small", onclick: () => openPicker(S.sel.dev, k => set("Aktion", t => { t.action = k.action; if (!t.name && k.name) { t.name = k.name; t.title = k.title; } }), { onlyActions: true }) }, "Ändern")),
+    spec ? spec.fields.map(f => fieldInput(f, a, v => set("Feld", () => { if (v === "" || v == null) delete a[f.name]; else a[f.name] = v; if (f.name === "keys") { delete a.vkeycode; delete a.ctrl; delete a.shift; delete a.alt; } }))) : "",
+    a.type === "hotkey" && !a.keys && a.vkeycode ? h("div", { class: "hint" }, "Aus einem Import: " + fmtVk(a) + ". Eine neu aufgenommene Kombination ersetzt den alten Zahlencode.") : "",
+    h("div", { class: "row", style: { marginTop: "12px" } }, h("button", { class: "btn", onclick: () => testAction(key) }, "▶ Jetzt testen"), h("button", { class: "btn danger", onclick: () => { if (confirm("Diese Taste löschen?")) deleteSelection(); } }, "Taste löschen"))));
+  if (isPro()) {
+    const long = key.action_long;
+    el.append(h("div", { class: "sec" }, h("h3", {}, "Langer Druck (ab 0,6 s)"),
+      long ? h("div", { class: "actioncard" }, h("div", { class: "g" }, actionSpec(long.type)?.glyph || "?"), h("div", { class: "grow" }, h("b", {}, actionSummary(long))), h("button", { class: "btn small", onclick: () => set("Langer Druck", k => { delete k.action_long; }) }, "Entfernen")) : "",
+      h("button", { class: "btn small", style: { marginTop: "8px" }, onclick: () => openPicker(S.sel.dev, k => set("Langer Druck", t => { t.action_long = k.action; }), { onlyActions: true }) }, long ? "Ändern" : "＋ Aktion bei langem Druck")));
+    const ta = h("textarea", { spellcheck: "false", "aria-label": "Taste als YAML" }); yamlOf(key).then(y => { ta.value = y; });
+    const msg = h("div", { class: "help", style: { color: "var(--err)" } });
+    el.append(h("div", { class: "sec" }, h("h3", {}, "Taste als YAML (Profi)"), ta, msg,
+      h("div", { class: "row", style: { marginTop: "8px" } }, h("button", { class: "btn small", onclick: async () => {
+        try { const r = await api("/api/parse-yaml", { yaml: ta.value }); if (r.error) { msg.textContent = `Zeile ${r.line}: ${r.error}`; return; } if (!r.data || typeof r.data !== "object") { msg.textContent = "Kein gültiger Eintrag."; return; }
+          msg.textContent = ""; mutate("YAML", () => { curKeys()[idx] = r.data; }); } catch (e) { msg.textContent = e.message; } } }, "Anwenden"),
+        h("button", { class: "btn small ghost", onclick: () => { navigator.clipboard?.writeText(ta.value); toast("Kopiert"); } }, "Kopieren"))));
+  }
+}
+async function yamlOf(obj) { return (await api("/api/yaml", { config: obj })).yaml; }
+
+/* ---------- Feldtypen ---------- */
+function fieldInput(f, a, onSet) {
+  const v = a[f.name] ?? f.default ?? "";
+  const wrap = h("div", { class: "field" });
+  if (f.type === "bool") { wrap.append(h("label", { class: "check" }, h("input", { type: "checkbox", checked: !!a[f.name], onchange: e => onSet(e.target.checked || "") }), f.label)); if (f.hint) wrap.append(h("div", { class: "help" }, f.hint)); return wrap; }
+  let input;
+  if (f.type === "select") input = h("select", { onchange: e => onSet(e.target.value) }, h("option", { value: "" }, "— wählen —"), f.options.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return h("option", { value: val, selected: a[f.name] === val }, lab); }));
+  else if (f.type === "profile") input = h("select", { onchange: e => onSet(e.target.value) }, h("option", { value: "" }, "— wählen —"), Object.keys(S.cfg.deckone.profiles).map(p => h("option", { value: p, selected: a[f.name] === p }, p)));
+  else if (f.type === "number") input = h("input", { type: "number", value: v, step: "any", onchange: e => onSet(e.target.value === "" ? "" : Number(e.target.value)) });
+  else if (f.type === "steps") { input = h("textarea", { placeholder: "firefox\ncode\n…", onchange: e => onSet(e.target.value.split("\n").map(s => s.trim()).filter(Boolean).map(c => ({ linux_command: c }))) }); input.value = (a.steps || []).map(s => s.linux_command || s.original_path || "").join("\n"); }
+  else if (f.type === "combo") input = comboInput(a, onSet);
+  else if (f.type === "sound") input = soundInput(a, onSet);
+  else if (f.type === "readonly") input = h("input", { type: "text", value: v, readonly: true });
+  else input = h("input", { type: f.type === "url" ? "url" : "text", value: v, onchange: e => onSet(e.target.value.trim()) });
+  wrap.append(h("label", {}, f.label + (f.required ? " *" : "")), input); if (f.hint) wrap.append(h("div", { class: "help" }, f.hint));
+  return wrap;
+}
+const JS_CODE_TO_NAME = (() => {
+  const m = {}; for (const c of "abcdefghijklmnopqrstuvwxyz") m["Key" + c.toUpperCase()] = c; for (let i = 0; i <= 9; i++) { m["Digit" + i] = String(i); m["Numpad" + i] = "num" + i; }
+  for (let i = 1; i <= 24; i++) m["F" + i] = "f" + i;
+  Object.assign(m, { Enter: "enter", NumpadEnter: "enter", Escape: "esc", Tab: "tab", Space: "space", Backspace: "backspace", Delete: "delete", Insert: "insert", Home: "home", End: "end", PageUp: "pageup", PageDown: "pagedown",
+    ArrowLeft: "left", ArrowUp: "up", ArrowRight: "right", ArrowDown: "down", PrintScreen: "printscreen", Pause: "pause", CapsLock: "capslock", NumLock: "numlock", ScrollLock: "scrolllock", ContextMenu: "menu",
+    NumpadMultiply: "num*", NumpadAdd: "num+", NumpadSubtract: "num-", NumpadDecimal: "num.", NumpadDivide: "num/", Semicolon: ";", Equal: "=", Comma: ",", Minus: "-", Period: ".", Slash: "/", Backquote: "`",
+    BracketLeft: "[", Backslash: "\\", BracketRight: "]", Quote: "'", MediaPlayPause: "playpause", MediaTrackNext: "nexttrack", MediaTrackPrevious: "prevtrack", MediaStop: "stop", AudioVolumeUp: "volumeup", AudioVolumeDown: "volumedown", AudioVolumeMute: "mute" });
+  return m;
+})();
+function comboInput(a, onSet) {
+  const text = h("input", { type: "text", value: a.keys || (a.vkeycode ? fmtVk(a) : ""), placeholder: "z. B. ctrl+shift+m", list: "keynames", "aria-label": "Tastenkombination" });
+  text.addEventListener("change", () => onSet(text.value.trim().toLowerCase()));
+  let rec = false;
+  const btn = h("button", { class: "btn", type: "button", title: "Klicken, dann die Kombination drücken" }, "⏺ Aufnehmen");
+  const stop = () => { rec = false; btn.textContent = "⏺ Aufnehmen"; text.classList.remove("rec"); window.removeEventListener("keydown", onKey, true); };
+  const onKey = e => {
+    e.preventDefault(); e.stopPropagation();
+    if (["ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight", "AltLeft", "AltRight", "MetaLeft", "MetaRight"].includes(e.code)) return;
+    const name = JS_CODE_TO_NAME[e.code]; if (!name) { toast("Diese Taste kann nicht gesendet werden: " + e.code, "err"); return; }
+    const combo = [e.ctrlKey && "ctrl", e.shiftKey && "shift", e.altKey && "alt", name].filter(Boolean).join("+");
+    text.value = combo; stop(); onSet(combo);
+  };
+  btn.addEventListener("click", () => { if (rec) return stop(); rec = true; btn.textContent = "Drücke die Tasten …"; text.classList.add("rec"); window.addEventListener("keydown", onKey, true); });
+  return h("div", { class: "combo" }, text, btn);
+}
+function soundInput(a, onSet) {
+  const sel = h("select", { onchange: e => onSet(e.target.value) }, h("option", { value: "" }, "Standard-Ton"));
+  api("/api/sounds").then(r => r.sounds.forEach(s => sel.append(h("option", { value: s, selected: a.sound === s }, s.split("/").pop()))));
+  const file = h("input", { type: "file", accept: ".wav,.mp3,.ogg", style: { display: "none" }, onchange: async e => { const f = e.target.files[0]; if (!f) return; try { onSet((await api("/api/upload-sound", { filename: f.name, data_base64: await fileB64(f) })).path); } catch (er) { toast(er.message, "err"); } } });
+  return h("div", { class: "combo" }, sel, h("button", { class: "btn", type: "button", onclick: () => file.click() }, "Eigene Datei …"), file);
+}
+function fileB64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); }); }
+async function testAction(key) { try { toast((await api("/api/test-action", { action: key.action, label: key.title || key.name || "" })).message); } catch (e) { toast(e.message, "err"); } }
+
+/* ============================ Dialoge ============================ */
+function dialog(title, body, buttons = [{ label: "Schließen" }], opts = {}) {
+  const close = () => veil.remove();
+  const veil = h("div", { class: "veil", onclick: e => { if (e.target === veil) close(); } },
+    h("div", { class: "dlg" + (opts.narrow === false ? "" : " narrow"), role: "dialog", "aria-modal": "true", "aria-label": title },
+      h("header", {}, h("h3", {}, title), h("button", { class: "iconbtn", "aria-label": "Schließen", onclick: close }, "✕")),
+      h("div", { class: "body" }, body),
+      buttons.length ? h("footer", {}, buttons.map(b => h("button", { class: "btn" + (b.primary ? " primary" : "") + (b.danger ? " danger" : ""), onclick: async () => { if ((await b.fn?.()) !== false) close(); } }, b.label))) : ""));
+  veil.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  $("#layer").append(veil); veil.querySelector("input,textarea,select")?.focus();
+  return { close, veil };
+}
+const closeAllDialogs = () => $("#layer").replaceChildren();
+
+let recipesCache = null;
+async function openPicker(dev, onPick, { onlyActions = false } = {}) {
+  recipesCache ??= (await api("/api/recipes")).recipes;
+  let tab = "actions", q = ""; const body = h("div"); let dlg;
+  const draw = () => {
+    body.replaceChildren();
+    const list = h("div");
+    const build = () => {
+      const ql = q.toLowerCase(), out = [];
+      if (tab === "actions") for (const [gid, gname, gdesc] of S.meta.groups) {
+        const items = Object.entries(S.meta.actions).filter(([t, s]) => !s.hidden && s.group === gid && (!s.devices || s.devices.includes(dev)) && (!ql || (s.label + s.desc + t).toLowerCase().includes(ql)));
+        if (!items.length) continue;
+        out.push(h("div", { class: "gtitle" }, gname + " – " + gdesc), h("div", { class: "cards" }, items.map(([t, s]) => h("button", { class: "card", onclick: () => { dlg.close(); onPick({ action: defaultAction(t, s), name: ["page_next", "page_previous"].includes(t) ? s.label : "", title: ["page_next", "page_previous"].includes(t) ? s.label : "", icon: { type: "generated" } }); } },
+          h("div", { class: "g" }, s.glyph), h("div", {}, h("b", {}, s.label), h("small", {}, s.desc))))));
+      } else {
+        const cats = {}; recipesCache.filter(r => (r.platform === "any" || (r.platform === "windows") === (S.meta.platform === "win32")) && (!ql || (r.name + r.desc + r.category).toLowerCase().includes(ql)) && (!actionSpec(r.key.action.type)?.devices || actionSpec(r.key.action.type).devices.includes(dev))).forEach(r => (cats[r.category] ??= []).push(r));
+        for (const [c, rs] of Object.entries(cats)) out.push(h("div", { class: "gtitle" }, c), h("div", { class: "cards" }, rs.map(r => h("button", { class: "card", onclick: () => { dlg.close(); onPick(clone(r.key)); } },
+          h("div", { class: "g" }, actionSpec(r.key.action.type)?.glyph), h("div", {}, h("b", {}, r.name), h("small", {}, r.desc))))));
       }
-    });
-  }
-  out.sort((a, b) => a.label.localeCompare(b.label));
+      return out.length ? out : [h("div", { class: "empty-state" }, "Nichts gefunden.")];
+    };
+    const search = h("input", { type: "text", placeholder: "Suchen … (z. B. „lautstärke“, „youtube“, „cpu“)", value: q, oninput: e => { q = e.target.value; list.replaceChildren(...build()); } });
+    const tabs = onlyActions ? "" : h("div", { class: "tabs" }, [["actions", "Alle Aktionen"], ["recipes", "Fertige Tasten"]].map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; draw(); } }, l)));
+    list.append(...build()); body.append(tabs, h("div", { class: "field" }, search), list); search.focus();
+  };
+  dlg = dialog(onlyActions ? "Aktion wählen" : "Neue Taste – was soll sie tun?", body, [{ label: "Abbrechen" }], { narrow: false }); draw();
+}
+function defaultAction(type, spec) { const a = { type }; for (const f of spec.fields) if (f.default !== undefined) a[f.name] = f.default; if (type === "live_stat") a.metric = "cpu"; return a; }
+
+async function openIconPicker(key) {
+  let tab = "lib", q = ""; const icons = (await api("/api/icons")).icons; const body = h("div"); let dlg;
+  const apply = ic => { mutate("Bild", () => { key.icon = ic; }); dlg.close(); };
+  const draw = () => {
+    body.replaceChildren(h("div", { class: "tabs" }, [["auto", "Automatisch"], ["lib", "Bibliothek"], ["up", "Hochladen"], ["studio", "Icon-Studio (selbst erstellen)"]].map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; draw(); } }, l))));
+    if (tab === "auto") body.append(h("p", {}, "Die Taste bekommt automatisch ein Symbol passend zur Aktion, mit ihrem Namen darunter."), h("button", { class: "btn primary", onclick: () => apply({ type: "generated" }) }, "Automatisches Symbol verwenden"));
+    if (tab === "lib") {
+      const grid = h("div", { class: "iconsgrid" });
+      const fill = () => grid.replaceChildren(...icons.filter(i => !q || (i.name + i.folder).toLowerCase().includes(q.toLowerCase())).slice(0, 400).map(i => h("button", { title: i.name, class: key.icon?.path === i.path ? "on" : "", onclick: () => apply({ type: "asset", path: i.path }) }, h("img", { loading: "lazy", alt: i.name, src: "/api/asset?path=" + encodeURIComponent(i.path) }))));
+      body.append(h("div", { class: "field" }, h("input", { type: "text", placeholder: "Bild suchen …", oninput: e => { q = e.target.value; fill(); } })), grid, h("div", { class: "hint" }, `${icons.length} Bilder im assets-Ordner (angezeigt: höchstens 400, nutze die Suche).`)); fill();
+    }
+    if (tab === "up") {
+      const upload = async f => { if (!f) return; try { apply({ type: "asset", path: (await api("/api/upload-icon", { filename: f.name, data_base64: await fileB64(f) })).path }); } catch (e) { toast(e.message, "err"); } };
+      const file = h("input", { type: "file", accept: "image/*", style: { display: "none" }, onchange: e => upload(e.target.files[0]) });
+      body.append(h("div", { class: "empty-state", style: { border: "2px dashed var(--line)", borderRadius: "14px", cursor: "pointer" }, onclick: () => file.click(), ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); upload(e.dataTransfer.files[0]); } }, "Bild hierher ziehen oder klicken (PNG, JPG, WebP)"), file,
+        h("div", { class: "hint" }, "Das Bild wird automatisch verkleinert und in assets/custom-icons gespeichert. Quadratische Bilder sehen am besten aus."));
+    }
+    if (tab === "studio") body.append(studio(key, apply));
+  };
+  dlg = dialog("Bild der Taste", body, [{ label: "Schließen" }], { narrow: false }); draw();
+}
+function studio(key, apply) {
+  const spec = actionSpec(key.action?.type);
+  const st = { glyph: spec?.glyph && [...spec.glyph].length <= 2 ? spec.glyph : "★", size: 120, label: key.title || key.name || "", c1: "#1e3a8a", c2: "#7c3aed", fg: "#ffffff", style: "grad" };
+  const cv = h("canvas", { width: 256, height: 256 }), ctx = cv.getContext("2d");
+  const draw = () => {
+    ctx.clearRect(0, 0, 256, 256);
+    if (st.style === "neon") { ctx.fillStyle = "#05070c"; ctx.fillRect(0, 0, 256, 256); ctx.strokeStyle = st.c2; ctx.lineWidth = 6; ctx.shadowColor = st.c2; ctx.shadowBlur = 18; ctx.strokeRect(14, 14, 228, 228); ctx.shadowBlur = 0; }
+    else if (st.style === "flat") { ctx.fillStyle = st.c1; ctx.fillRect(0, 0, 256, 256); }
+    else { const g = ctx.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, st.c1); g.addColorStop(1, st.c2); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256); }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = st.fg;
+    if (st.style === "neon") { ctx.shadowColor = st.c2; ctx.shadowBlur = 22; }
+    ctx.font = `${st.size}px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",system-ui,sans-serif`;
+    ctx.fillText(st.glyph, 128, st.label ? 110 : 128); ctx.shadowBlur = 0;
+    if (st.label) { ctx.font = "bold 30px system-ui,sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(st.label.slice(0, 14), 128, 222, 236); ctx.fillText(st.label.slice(0, 14), 128, 222, 236); }
+  };
+  const inp = (label, prop, type = "text", extra = {}) => h("div", { class: "field", style: { margin: "6px 0" } }, h("label", {}, label), h("input", { type, value: st[prop], ...extra, oninput: e => { st[prop] = type === "range" ? Number(e.target.value) : e.target.value; draw(); } }));
+  const presets = [["#1e3a8a", "#7c3aed"], ["#0f766e", "#22c55e"], ["#b45309", "#ef4444"], ["#be185d", "#7c3aed"], ["#0e7490", "#2563eb"], ["#111827", "#374151"]];
+  setTimeout(draw, 0);
+  return h("div", { class: "studio" }, h("div", {}, cv, h("button", { class: "btn primary", style: { marginTop: "10px", width: "100%" }, onclick: async () => {
+      try { apply({ type: "asset", path: (await api("/api/upload-icon", { filename: "studio-" + (st.label || "icon").replace(/\W+/g, "_").slice(0, 20), data_base64: cv.toDataURL("image/png").split(",")[1] })).path }); } catch (e) { toast(e.message, "err"); } } }, "Als Taste verwenden")),
+    h("div", {}, inp("Symbol oder Emoji (Windows: Win+. · Linux: Strg+Umschalt+E im Textfeld)", "glyph"), inp("Größe", "size", "range", { min: 40, max: 200 }), inp("Beschriftung", "label"),
+      h("div", { class: "field" }, h("label", {}, "Stil"), h("select", { onchange: e => { st.style = e.target.value; draw(); } }, [["grad", "Farbverlauf"], ["flat", "Einfarbig"], ["neon", "Neon"]].map(([v, l]) => h("option", { value: v }, l)))),
+      h("div", { class: "row" }, inp("Farbe 1", "c1", "color"), inp("Farbe 2", "c2", "color"), inp("Schrift", "fg", "color")),
+      h("div", { class: "row" }, presets.map(([a, b]) => h("button", { class: "btn small", style: { background: `linear-gradient(135deg,${a},${b})`, width: "34px", height: "24px" }, "aria-label": "Farbvorlage", onclick: () => { st.c1 = a; st.c2 = b; draw(); } })))));
+}
+
+/* Suche / Palette */
+function allKeys() {
+  const out = [];
+  const add = (dev, prof, page, pname, keys) => Object.entries(keys || {}).forEach(([i, k]) => out.push({ dev, prof, page, idx: i, key: k, where: dev === "elgato" ? "Mini › " + prof : `${prof} › ${pname}` }));
+  Object.entries(S.cfg.elgato.pages).forEach(([n, p]) => add("elgato", n, 0, n, p.keys));
+  Object.entries(S.cfg.deckone.profiles).forEach(([n, p]) => (p.pages || []).forEach((pg, i) => add("deckone", n, i, pg.name || i + 1, pg.keys)));
   return out;
 }
-
-function templatePicker(k) {
-  const templates = collectAllKeys();
-  if (!templates.length) return null;
-  const wrap = el("div", { class: "field" }, [el("label", {}, "Von bestehender Taste uebernehmen")]);
-  const select = el("select", {}, [
-    el("option", { value: "" }, "-- Vorlage waehlen --"),
-    ...templates.map((t, i) => el("option", { value: String(i) }, t.label)),
-  ]);
-  select.addEventListener("change", () => {
-    if (select.value === "") return;
-    const src = templates[Number(select.value)].key;
-    k.action = JSON.parse(JSON.stringify(src.action || { type: "" }));
-    k.icon = JSON.parse(JSON.stringify(src.icon || { type: "generated" }));
-    if (!k.title) k.title = src.title || "";
-    if (!k.name) k.name = src.name || "";
-    renderEditorForm();
+function openPalette() {
+  let q = "", sel = 0, items = [], dlg; const list = h("div", { class: "list" });
+  const cmds = [["Speichern", save], ["Rückgängig", undo], ["Wiederholen", redo], ["Prüfung öffnen", openIssues], ["Verlauf / Wiederherstellen", openHistory], ["Treiber neu starten", restartDriver],
+    ["Modus wechseln: " + (isPro() ? "Einsteiger" : "Profi"), () => setMode(isPro() ? "simple" : "pro")], ["Neues Profil", addProfile], ["Einstellungen", openSettings]];
+  const input = h("input", { type: "text", placeholder: "Taste, Aktion oder Befehl suchen …", oninput: e => { q = e.target.value.toLowerCase(); sel = 0; draw(); } });
+  const draw = () => {
+    items = [];
+    cmds.filter(([n]) => !q || n.toLowerCase().includes(q)).forEach(([n, fn]) => items.push({ label: "› " + n, sub: "Befehl", fn }));
+    if (q) allKeys().filter(k => JSON.stringify([k.key.name, k.key.title, k.key.action]).toLowerCase().includes(q)).slice(0, 40).forEach(k => items.push({ label: k.key.title || k.key.name || "(ohne Namen)", sub: `${k.where} · ${actionSummary(k.key.action)}`, fn: () => goto(keyPath(k.dev, k.prof, k.page, k.idx)) }));
+    list.replaceChildren(...items.slice(0, 50).map((it, n) => h("button", { class: "item" + (n === sel ? " on" : ""), onclick: () => { dlg.close(); it.fn(); } }, h("b", {}, it.label), h("span", { style: { color: "var(--muted)", marginLeft: "auto", fontSize: "12px" } }, it.sub))));
+  };
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { sel = Math.min(sel + 1, items.length - 1); draw(); e.preventDefault(); }
+    if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
+    if (e.key === "Enter" && items[sel]) { dlg.close(); items[sel].fn(); }
   });
-  wrap.appendChild(select);
-  wrap.appendChild(el("div", { class: "hint" }, "Uebernimmt Aktion + Icon der gewaehlten Taste als Ausgangspunkt - danach frei anpassbar, aendert die Vorlage selbst nicht."));
-  return wrap;
+  dlg = dialog("Suchen", h("div", {}, input, list), []); draw(); input.focus();
+}
+function openIssues() {
+  dialog("Prüfung der Konfiguration", S.issues.length ? h("div", {}, S.issues.map(i => h("div", { onclick: () => { closeAllDialogs(); } }, issueRow(i), h("div", { style: { fontSize: "11px", color: "var(--muted)", margin: "-2px 0 6px 28px" } }, i.path.join(" › ")))))
+    : h("div", { class: "empty-state" }, "✓ Keine Probleme gefunden."), [{ label: "Schließen" }]);
 }
 
-function renderEditorForm() {
-  const body = document.getElementById("drawer-body");
-  body.innerHTML = "";
-  const k = editing.key || { name: "", title: "", action: { type: "" }, icon: { type: "generated" } };
-  k.action = k.action || { type: "" };
-  k.icon = k.icon || { type: "generated" };
-
-  const picker = templatePicker(k);
-  if (picker) body.appendChild(picker);
-
-  body.appendChild(fieldText("Titel (sichtbar)", "title", k.title || "", v => k.title = v));
-  body.appendChild(fieldText("Interner Name", "name", k.name || "", v => k.name = v));
-
-  const actionTypes = Object.keys(state.actionSchema);
-  const actionSelect = fieldSelect("Aktions-Typ", actionTypes, k.action.type || "", v => {
-    k.action = { type: v };
-    renderEditorForm();
+/* Verlauf & Wiederherstellen mit Diff */
+function lineDiff(a, b) {
+  let s = 0; while (s < a.length && s < b.length && a[s] === b[s]) s++;
+  let ea = a.length, eb = b.length; while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
+  const A = a.slice(s, ea), B = b.slice(s, eb), n = A.length, m = B.length;
+  if (n * m > 6e6) return [{ t: "gap", x: "Zu viele Unterschiede für die Anzeige." }];
+  const dp = new Uint16Array((n + 1) * (m + 1)), w = m + 1;
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i * w + j] = A[i] === B[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (A[i] === B[j]) { out.push({ t: "same", x: A[i] }); i++; j++; } else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) out.push({ t: "del", x: A[i++] }); else out.push({ t: "add", x: B[j++] }); }
+  while (i < n) out.push({ t: "del", x: A[i++] }); while (j < m) out.push({ t: "add", x: B[j++] });
+  return out;
+}
+function renderDiff(ops) {
+  const box = h("div", { class: "diff" }); let shown = 0;
+  ops.forEach((o, i) => {
+    const near = ops.slice(Math.max(0, i - 2), i + 3).some(p => p.t === "add" || p.t === "del");
+    if (o.t === "same" && !near) { if (!box.lastChild || box.lastChild.className !== "gap") box.append(h("div", { class: "gap" }, "⋯")); return; }
+    shown++; box.append(h("div", { class: o.t === "add" ? "add" : o.t === "del" ? "del" : "" }, (o.t === "add" ? "+ " : o.t === "del" ? "- " : "  ") + o.x));
   });
-  body.appendChild(actionSelect);
-
-  const schema = state.actionSchema[k.action.type] || [];
-  if (schema.length) {
-    const sub = el("div", { class: "subcard" }, [el("div", { class: "subcard-title" }, "Aktions-Details")]);
-    schema.forEach(f => sub.appendChild(actionField(f, k.action)));
-    body.appendChild(sub);
-  }
-
-  const iconTypes = Object.keys(state.iconSchema);
-  body.appendChild(fieldSelect("Icon-Typ", iconTypes, k.icon.type || "generated", v => {
-    k.icon = { type: v };
-    renderEditorForm();
-  }));
-  const iconSchema = state.iconSchema[k.icon.type] || [];
-  if (iconSchema.length) {
-    const sub = el("div", { class: "subcard" }, [el("div", { class: "subcard-title" }, "Icon-Details")]);
-    iconSchema.forEach(f => sub.appendChild(actionField(f, k.icon)));
-    if (k.icon.path) {
-      sub.appendChild(el("img", { class: "icon-preview", src: "/api/asset?path=" + encodeURIComponent(k.icon.path), onerror: e => e.target.style.display = "none" }));
-    }
-    body.appendChild(sub);
-  }
-
-  editing.key = k;
-  document.getElementById("drawer-apply").onclick = applyEditor;
-  document.getElementById("drawer-clear").onclick = clearEditor;
+  if (!shown) box.append(h("div", { class: "gap" }, "Keine Unterschiede."));
+  return box;
+}
+async function openHistory() {
+  const { backups } = await api("/api/backups"); const view = h("div"); const list = h("div", { class: "list", style: { maxHeight: "34vh", overflow: "auto", marginBottom: "10px" } }); let dlg;
+  const show = async b => {
+    view.replaceChildren(h("p", {}, "Lade …"));
+    const [old, cur] = await Promise.all([fetch("/api/backup?name=" + encodeURIComponent(b.name)).then(r => r.text()), api("/api/yaml", { config: S.cfg }).then(r => r.yaml)]);
+    view.replaceChildren(h("p", { style: { color: "var(--muted)" } }, "Unterschiede: Backup (−) gegen aktuelle Arbeitsversion (+)"), renderDiff(lineDiff(old.split("\n"), cur.split("\n"))),
+      h("div", { class: "row", style: { marginTop: "10px" } }, h("button", { class: "btn primary", onclick: async () => {
+        if (!confirm("Diesen Stand wiederherstellen? Der aktuell gespeicherte Stand wird vorher gesichert.")) return;
+        try { await api("/api/restore", { name: b.name }); dlg.close(); await load(); S.restartHint = true; render(); toast("Wiederhergestellt – Treiber neu starten, um es aufs Gerät zu bringen.", "ok"); } catch (e) { toast(e.message, "err"); } } }, "Diesen Stand wiederherstellen")));
+  };
+  backups.forEach(b => list.append(h("button", { class: "item", onclick: () => show(b) }, h("b", {}, b.time.replace("T", " ")), h("span", { style: { marginLeft: "auto", color: "var(--muted)", fontSize: "12px" } }, Math.round(b.size / 1024) + " KB"))));
+  dlg = dialog("Verlauf – frühere Stände", h("div", {}, backups.length ? list : h("div", { class: "empty-state" }, "Noch keine Backups. Bei jedem Speichern entsteht eins."), view), [{ label: "Schließen" }], { narrow: false });
 }
 
-function fieldText(label, name, value, onChange) {
-  const input = el("input", { type: "text", value });
-  input.addEventListener("input", () => onChange(input.value));
-  return el("div", { class: "field" }, [el("label", {}, label), input]);
+/* Einstellungen: Auto-Profilwechsel */
+function openSettings() {
+  const aps = S.cfg.auto_profile_switch ??= { enabled: false, poll_interval_s: 3, apps: {} }; aps.apps ??= {};
+  const en = h("input", { type: "checkbox", checked: !!aps.enabled }); const rows = h("div");
+  const draw = () => rows.replaceChildren(...Object.entries(aps.apps).map(([app, prof]) => h("div", { class: "row", style: { marginBottom: "6px" } },
+    h("input", { type: "text", value: app, onchange: e => { const v = e.target.value.trim(); if (v && v !== app) { delete aps.apps[app]; aps.apps[v] = prof; draw(); } } }), "→",
+    h("select", { onchange: e => { aps.apps[app] = e.target.value; } }, Object.keys(S.cfg.deckone.profiles).map(p => h("option", { value: p, selected: p === prof }, p))),
+    h("button", { class: "btn small danger", onclick: () => { delete aps.apps[app]; draw(); } }, "✕"))));
+  draw();
+  dialog("Einstellungen", h("div", {},
+    h("h3", { class: "sm" }, "Automatischer Profilwechsel"), h("p", { style: { color: "var(--muted)" } }, "Das DECK ONE schaltet selbst auf das passende Profil, wenn ein Programm im Vordergrund ist (Prozessname, z. B. obs, firefox, code)."),
+    h("label", { class: "check" }, en, "Automatisch wechseln"), h("div", { class: "gtitle" }, "Programm → Profil"), rows,
+    h("button", { class: "btn small", onclick: () => { aps.apps["programm"] = Object.keys(S.cfg.deckone.profiles)[0]; draw(); } }, "＋ Programm hinzufügen"),
+    h("div", { class: "gtitle" }, "Konfigurationsdatei"), h("code", {}, S.meta.config_path),
+    h("div", { class: "gtitle" }, "Sensoren"), h("p", { style: { color: "var(--muted)" } }, "Temperaturen, Leistung und Lüfter unter Windows kommen optional von LibreHardwareMonitor (config/hardware.yaml, siehe Dokumentation).")),
+    [{ label: "Abbrechen" }, { label: "Übernehmen", primary: true, fn: () => { mutate("Einstellungen", () => { aps.enabled = en.checked; }); } }]);
 }
 
-function fieldSelect(label, options, value, onChange) {
-  const select = el("select", {}, [
-    el("option", { value: "" }, "-- waehlen --"),
-    ...options.map(o => el("option", { value: o, ...(o === value ? { selected: "selected" } : {}) }, o)),
-  ]);
-  select.value = value;
-  select.addEventListener("change", () => onChange(select.value));
-  return el("div", { class: "field" }, [el("label", {}, label), select]);
+/* Profi: ganze Konfiguration / Seite als YAML, Suchen & Ersetzen */
+async function openYamlAll() {
+  const ta = h("textarea", { spellcheck: "false", style: { minHeight: "55vh" } }), msg = h("div", { style: { color: "var(--err)", marginTop: "6px" } }); ta.value = (await api("/api/yaml", { config: S.cfg })).yaml;
+  dialog("Gesamte Konfiguration als YAML", h("div", {}, h("p", { style: { color: "var(--muted)" } }, "Für Profis: alles direkt bearbeiten. „Anwenden“ prüft die Syntax; gespeichert wird erst mit „Speichern“ (mit Backup)."), ta, msg),
+    [{ label: "Abbrechen" }, { label: "Anwenden", primary: true, fn: async () => {
+      try { const r = await api("/api/parse-yaml", { yaml: ta.value }); if (r.error) { msg.textContent = `Zeile ${r.line}, Spalte ${r.column}: ${r.error}`; return false; } if (!r.data?.deckone) { msg.textContent = "Es fehlt der Block „deckone“."; return false; } mutate("YAML", () => { S.cfg = r.data; }); }
+      catch (e) { msg.textContent = e.message; return false; } } }], { narrow: false });
+}
+async function openYamlPage() {
+  const page = curPage(), ta = h("textarea", { style: { minHeight: "50vh" } }), msg = h("div", { style: { color: "var(--err)" } }); ta.value = await yamlOf(page);
+  dialog("Seite als YAML", h("div", {}, ta, msg), [{ label: "Abbrechen" }, { label: "Anwenden", primary: true, fn: async () => {
+    const r = await api("/api/parse-yaml", { yaml: ta.value }); if (r.error) { msg.textContent = `Zeile ${r.line}: ${r.error}`; return false; }
+    mutate("YAML", () => { curPage().keys = r.data.keys ?? {}; if (r.data.name) curPage().name = r.data.name; }); } }], { narrow: false });
+}
+function openReplace() {
+  const field = h("select", {}, [["*", "überall in der Aktion"], ["linux_command", "Befehl / Pfad"], ["url", "Website-Adresse"], ["app_name", "App-Name"], ["entity_id", "Entity-ID"], ["name", "Name der Taste"]].map(([v, l]) => h("option", { value: v }, l)));
+  const f = h("input", { type: "text", placeholder: "Suchen nach" }), r = h("input", { type: "text", placeholder: "Ersetzen durch" }), out = h("div", { class: "hint" });
+  const walk = apply => {
+    let n = 0; const sub = s => { if (typeof s === "string" && f.value && s.includes(f.value)) { n++; return apply ? s.split(f.value).join(r.value) : s; } return s; };
+    const visit = (o, tgt) => { for (const key of Object.keys(o)) { if (typeof o[key] === "string" && (tgt === "*" || tgt === key)) o[key] = sub(o[key]); else if (Array.isArray(o[key])) o[key].forEach(x => x && typeof x === "object" && visit(x, tgt)); } };
+    const fix = k => { if (!k) return; const tgt = field.value; if (tgt === "name") { k.name = sub(k.name); k.title = sub(k.title); return; } for (const a of [k.action, k.action_long]) if (a) visit(a, tgt); };
+    Object.values(S.cfg.elgato.pages).forEach(p => Object.values(p.keys || {}).forEach(fix)); Object.values(S.cfg.deckone.profiles).forEach(p => (p.pages || []).forEach(pg => Object.values(pg.keys || {}).forEach(fix))); return n;
+  };
+  const probe = () => { const snap = JSON.stringify(S.cfg); const n = walk(false); S.cfg = JSON.parse(snap); out.textContent = f.value ? n + " Treffer" : ""; };
+  f.addEventListener("input", probe); field.addEventListener("change", probe);
+  dialog("Suchen & Ersetzen in allen Tasten", h("div", {}, h("div", { class: "field" }, h("label", {}, "Wo"), field), h("div", { class: "field" }, f), h("div", { class: "field" }, r), out),
+    [{ label: "Abbrechen" }, { label: "Alle ersetzen", primary: true, fn: () => { if (!f.value) return false; mutate("Ersetzen", () => { toast(walk(true) + " Ersetzungen"); }); } }]);
 }
 
-function actionField(f, target) {
-  const value = target[f.name];
-  if (f.type === "bool") {
-    const input = el("input", { type: "checkbox" });
-    input.checked = !!value;
-    input.addEventListener("change", () => target[f.name] = input.checked);
-    return el("div", { class: "checkline" }, [input, el("label", {}, f.label)]);
-  }
-  if (f.type === "number") {
-    const input = el("input", { type: "number", value: value ?? "" });
-    input.addEventListener("input", () => target[f.name] = input.value === "" ? null : Number(input.value));
-    return el("div", { class: "field" }, [el("label", {}, f.label), input]);
-  }
-  if (f.type === "select") {
-    return fieldSelect(f.label, f.options, value || "", v => target[f.name] = v);
-  }
-  if (f.type === "profile_select") {
-    return fieldSelect(f.label, state.profiles, value || "", v => target[f.name] = v);
-  }
-  if (f.type === "steps") {
-    const text = (value || []).map(s => s.linux_command || "").join("\n");
-    const ta = el("textarea", {}, text);
-    ta.addEventListener("input", () => {
-      target[f.name] = ta.value.split("\n").map(s => s.trim()).filter(Boolean).map(cmd => ({ linux_command: cmd }));
-    });
-    return el("div", { class: "field" }, [el("label", {}, f.label), ta]);
-  }
-  if (f.type === "readonly") {
-    return el("div", { class: "field" }, [el("label", {}, f.label), el("div", { class: "hint" }, String(value || "-"))]);
-  }
-  if (f.type === "sound") {
-    return soundField(f, target);
-  }
-  return fieldText(f.label, f.name, value || "", v => target[f.name] = v);
-}
-
-function soundField(f, target) {
-  const wrap = el("div", { class: "field" }, [el("label", {}, f.label)]);
-  const options = ["default", ...state.sounds];
-  const current = target[f.name] || "default";
-  const select = el("select", {}, options.map(o =>
-    el("option", { value: o, ...(o === current ? { selected: "selected" } : {}) }, o === "default" ? "Standard-Ton" : o)));
-  select.value = current;
-  select.addEventListener("change", () => target[f.name] = select.value);
-  wrap.appendChild(select);
-
-  const row = el("div", { class: "row" });
-  const playBtn = el("button", { class: "small", type: "button" }, "▶ Testen");
-  playBtn.addEventListener("click", () => {
-    const path = select.value === "default" ? "assets/sounds/timer_default.wav" : select.value;
-    new Audio("/api/asset?path=" + encodeURIComponent(path)).play().catch(() => toast("Konnte Ton nicht abspielen", "err"));
-  });
-  row.appendChild(playBtn);
-
-  const fileInput = el("input", { type: "file", accept: "audio/*", style: "display:none" });
-  const uploadBtn = el("button", { class: "small", type: "button" }, "Datei hochladen");
-  uploadBtn.addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    const buf = await file.arrayBuffer();
-    const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
-    try {
-      const res = await api("/api/upload-sound", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, data_base64: b64 }),
-      });
-      state.sounds.push(res.path);
-      target[f.name] = res.path;
-      renderEditorForm();
-      toast("Sound hochgeladen");
-    } catch (e) { toast("Upload fehlgeschlagen: " + e.message, "err"); }
-  });
-  row.appendChild(uploadBtn);
-  row.appendChild(fileInput);
-  wrap.appendChild(row);
-  return wrap;
-}
-
-function applyEditor() {
-  const { keys, idx, key } = editing;
-  if (!key.action.type) { toast("Bitte einen Aktions-Typ waehlen", "err"); return; }
-  keys[idx] = key;
-  closeEditor();
-  refreshCurrentView();
-  toast("Uebernommen (noch nicht gespeichert)");
-}
-
-function clearEditor() {
-  const { keys, idx } = editing;
-  delete keys[idx];
-  closeEditor();
-  refreshCurrentView();
-  toast("Taste geleert (noch nicht gespeichert)");
-}
-
-function refreshCurrentView() {
-  if (!state.current) return;
-  if (state.current.device === "elgato") selectPageNoEvent("elgato", state.current.pageName, null);
-  else selectPageNoEvent("deckone", state.current.profile, state.current.pageIndex);
-}
-function selectPageNoEvent(device, a, b) {
-  let keys, cols;
-  if (device === "elgato") { keys = state.config.elgato.pages[a].keys; cols = 6; }
-  else { keys = state.config.deckone.profiles[a].pages[b].keys; cols = 5; }
-  renderKeyGrid(keys, cols);
-}
-
-// -- Global actions ------------------------------------------------------
-
-document.getElementById("btn-save").addEventListener("click", async () => {
+/* Speichern / Neustart */
+async function save() {
   try {
-    await api("/api/config", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ config: state.config }),
-    });
-    toast("Gespeichert. Fuer Wirkung: Treiber neu starten.");
+    const r = await api("/api/config", { config: S.cfg });
+    S.saved = JSON.stringify(S.cfg); S.issues = r.issues; S.restartHint = true;
+    const errs = r.issues.filter(i => i.level === "error").length;
+    toast(errs ? `Gespeichert, aber ${errs} Fehler in der Konfiguration (siehe „Prüfung“).` : "Gespeichert ✓", errs ? "err" : "ok", [{ label: "Treiber neu starten", fn: restartDriver }], 6000);
+    render();
   } catch (e) { toast("Speichern fehlgeschlagen: " + e.message, "err"); }
-});
-
-document.getElementById("btn-restart").addEventListener("click", async () => {
-  try {
-    await api("/api/restart", { method: "POST" });
-    toast("Treiber neu gestartet");
-  } catch (e) { toast("Neustart fehlgeschlagen: " + e.message, "err"); }
-});
-
-loadAll().catch(e => toast("Laden fehlgeschlagen: " + e.message, "err"));
-
-async function checkForUpdate() {
-  try {
-    const r = await api("/api/update-check");
-    if (!r.update_available) return;
-    document.getElementById("update-banner-text").textContent =
-      `Update verfuegbar: ${r.current} -> ${r.latest}`;
-    const link = document.getElementById("update-banner-link");
-    link.href = r.url || "#";
-    document.getElementById("update-banner").style.display = "flex";
-  } catch (e) { /* Update-Check ist rein informativ, Fehler hier egal */ }
 }
-document.getElementById("update-banner-close").addEventListener("click", () => {
-  document.getElementById("update-banner").style.display = "none";
+async function restartDriver() {
+  if (dirty() && !confirm("Es gibt ungespeicherte Änderungen, die dabei nicht aufs Gerät kommen. Trotzdem neu starten?")) return;
+  try { await api("/api/restart", {}); S.restartHint = false; toast("Treiber wird neu gestartet …", "ok"); render(); } catch (e) { toast("Neustart nicht möglich: " + e.message, "err"); }
+}
+
+/* Tastatur */
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName), mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && k === "s") { e.preventDefault(); save(); return; }
+  if (mod && k === "k") { e.preventDefault(); openPalette(); return; }
+  if (typing || document.querySelector(".veil")) return;
+  if (mod && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if (mod && k === "y") { e.preventDefault(); redo(); }
+  else if (mod && k === "c") copySelection();
+  else if (mod && k === "v") { e.preventDefault(); pasteClip(); }
+  else if (mod && k === "d") { e.preventDefault(); duplicateKey(); }
+  else if (e.key === "Delete" || e.key === "Backspace") { if (selKey()) { e.preventDefault(); deleteSelection(); } }
+  else if (e.key.startsWith("Arrow") && S.sel.key != null) {
+    const cols = DEV[S.sel.dev].cols, n = DEV[S.sel.dev].count; const i = Number(S.sel.key) + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key] ?? 0);
+    if (i >= 0 && i < n) { e.preventDefault(); S.sel.key = String(i); S.sel.multi.clear(); renderBoard(); renderInspector(); }
+  }
 });
-checkForUpdate();
+window.addEventListener("beforeunload", e => { if (S.cfg && dirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* Start */
+async function load() {
+  const st = await api("/api/state");
+  S.meta = st; S.cfg = st.config; ensureShape(); S.saved = JSON.stringify(S.cfg); S.undo = []; S.redo = [];
+  if (!S.sel.prof || !S.cfg.deckone.profiles[S.sel.prof]) { S.sel = { dev: "deckone", prof: (S.cfg.deckone.active_profile in S.cfg.deckone.profiles) ? S.cfg.deckone.active_profile : (Object.keys(S.cfg.deckone.profiles)[0] ?? null), page: 0, key: null, multi: new Set() }; if (S.sel.prof) S.openProfiles.add(S.sel.prof); }
+  render(); scheduleValidate();
+}
+(async () => {
+  const th = store.get("cva-theme", ""); if (th) document.documentElement.dataset.theme = th;
+  document.body.append(h("datalist", { id: "keynames" }));
+  try { await load(); S.meta.key_names.forEach(n => $("#keynames").append(h("option", { value: n }))); }
+  catch (e) { document.body.prepend(h("div", { class: "banner" }, "Konfiguration konnte nicht geladen werden: " + e.message)); }
+  fetch("/api/update-check").then(r => r.json()).then(u => { if (u.update_available) toast(`Neue Version ${u.latest} verfügbar`, "", [{ label: "Ansehen", fn: () => window.open(u.url, "_blank", "noopener") }], 9000); }).catch(() => {});
+})();
 </script>
 </body>
 </html>

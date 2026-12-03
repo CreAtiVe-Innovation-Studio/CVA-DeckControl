@@ -56,3 +56,12 @@ def test_example_profile_has_no_errors():
     example = Path(__file__).resolve().parent.parent / "config" / "profiles.example.yaml"
     cfg = yaml.safe_load(example.read_text(encoding="utf-8-sig"))
     assert [i for i in config_check.validate(cfg) if i["level"] == "error"] == []
+
+
+def test_recipe_catalog_is_valid():
+    import json
+    catalog = json.loads((Path(__file__).resolve().parent.parent / "gui" / "recipes.json").read_text(encoding="utf-8"))
+    for recipe in catalog["recipes"]:
+        cfg = deck({"name": "P", "keys": {0: recipe["key"]}}, extra={"window_layouts": {}})
+        bad = [i for i in config_check.validate(cfg) if i["level"] == "error"]
+        assert not bad, (recipe["id"], bad)

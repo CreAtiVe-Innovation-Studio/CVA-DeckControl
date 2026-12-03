@@ -5,10 +5,27 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- **New settings page** (`gui/`), rebuilt from scratch: *Beginner* mode (wizard "what should the key do?", 46 ready-made
+  keys, hotkey recorder, icon library / upload / built-in icon studio, "test now" button) and *Pro* mode (multi-select,
+  drag & drop between slots and pages, copy/paste/duplicate, long-press actions, raw YAML per key/page/whole file,
+  search & replace, command palette `Ctrl+K`, undo/redo). Live key previews use the driver's own renderer; a config
+  check shows problems per key; backup history with diff and one-click restore; auto-profile-switch editor.
+- Readable hotkeys: `keys: ctrl+shift+m` (also for `layout_hotkey`); the key table now covers every standard key
+  (letters, digits, F1-F24, navigation, numpad, punctuation, media) - before only keys from imported profiles worked.
+- `python -m streamdeck_driver.config_check` validates `profiles.yaml` (unknown actions, missing fields/icons/profiles,
+  pages without navigation, bad layout references).
+- `streamdeck_driver/action_schema.py`: single source of truth for action types (GUI forms, wizard, checks).
+
 - Optional LibreHardwareMonitor integration (`lhm.py`, `config/hardware.example.yaml`): automatic sensor detection
   (CPU/GPU/board by icon and name, no hardcoded vendor names), new `live_stat` metrics `cpu_power`, `gpu_power`,
   `cpu_clock`, `gpu_clock`, `cpu_fan`, `gpu_fan`, `gpu_hotspot`, `mobo_temp`; regex overrides; diagnostics via
   `python -m streamdeck_driver.lhm`; backs off for 10 s when LHM is not running.
+
+### Security
+- The settings server only answers `localhost`/`127.0.0.1` Hosts, rejects foreign `Origin`s and requires a per-session
+  token for every write. Before, any website open in the browser could POST a config to `127.0.0.1:8420` and so make
+  keys run arbitrary commands. Uploads are re-encoded; only images/sounds are served from `assets/`; config saves are
+  atomic and keep the 60 latest backups.
 
 ## [1.11.0] - 2026-12-03
 

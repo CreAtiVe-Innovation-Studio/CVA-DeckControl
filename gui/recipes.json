@@ -1,0 +1,837 @@
+{
+ "recipes": [
+  {
+   "id": "mic-mute",
+   "category": "Kommunikation",
+   "name": "Mikro stumm",
+   "desc": "Schaltet das Mikrofon stumm (Standard-Kürzel der Videokonferenz-Apps).",
+   "platform": "any",
+   "key": {
+    "name": "Mikro stumm",
+    "title": "Mikro stumm",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+shift+m"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "teams-mute",
+   "category": "Kommunikation",
+   "name": "Teams stumm",
+   "desc": "Mikrofon in Microsoft Teams ein/aus.",
+   "platform": "any",
+   "key": {
+    "name": "Teams stumm",
+    "title": "Teams stumm",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+shift+m"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "zoom-mute",
+   "category": "Kommunikation",
+   "name": "Zoom stumm",
+   "desc": "Mikrofon in Zoom ein/aus (Alt+A).",
+   "platform": "any",
+   "key": {
+    "name": "Zoom stumm",
+    "title": "Zoom stumm",
+    "action": {
+     "type": "hotkey",
+     "keys": "alt+a"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "discord-mute",
+   "category": "Kommunikation",
+   "name": "Discord stumm",
+   "desc": "Mikrofon in Discord ein/aus (Kürzel dort selbst festlegen).",
+   "platform": "any",
+   "key": {
+    "name": "Discord stumm",
+    "title": "Discord stumm",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+shift+m"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "play-pause",
+   "category": "Medien",
+   "name": "Play / Pause",
+   "desc": "Musik oder Video starten und pausieren.",
+   "platform": "any",
+   "key": {
+    "name": "Play / Pause",
+    "title": "Play / Pause",
+    "action": {
+     "type": "hotkey",
+     "keys": "playpause"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "next-track",
+   "category": "Medien",
+   "name": "Nächster Titel",
+   "desc": "Springt zum nächsten Titel.",
+   "platform": "any",
+   "key": {
+    "name": "Nächster Titel",
+    "title": "Nächster Titel",
+    "action": {
+     "type": "hotkey",
+     "keys": "nexttrack"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "prev-track",
+   "category": "Medien",
+   "name": "Vorheriger Titel",
+   "desc": "Springt zum vorherigen Titel.",
+   "platform": "any",
+   "key": {
+    "name": "Vorheriger Titel",
+    "title": "Vorheriger Titel",
+    "action": {
+     "type": "hotkey",
+     "keys": "prevtrack"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "vol-up",
+   "category": "Medien",
+   "name": "Lauter",
+   "desc": "Systemlautstärke erhöhen.",
+   "platform": "any",
+   "key": {
+    "name": "Lauter",
+    "title": "Lauter",
+    "action": {
+     "type": "hotkey",
+     "keys": "volumeup"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "vol-down",
+   "category": "Medien",
+   "name": "Leiser",
+   "desc": "Systemlautstärke verringern.",
+   "platform": "any",
+   "key": {
+    "name": "Leiser",
+    "title": "Leiser",
+    "action": {
+     "type": "hotkey",
+     "keys": "volumedown"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "mute",
+   "category": "Medien",
+   "name": "Ton aus",
+   "desc": "Systemton stumm schalten.",
+   "platform": "any",
+   "key": {
+    "name": "Ton aus",
+    "title": "Ton aus",
+    "action": {
+     "type": "hotkey",
+     "keys": "mute"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "spotify-up",
+   "category": "Medien",
+   "name": "Spotify lauter",
+   "desc": "Nur Spotify lauter machen.",
+   "platform": "any",
+   "key": {
+    "name": "Spotify lauter",
+    "title": "Spotify lauter",
+    "action": {
+     "type": "app_volume",
+     "app_name": "spotify",
+     "direction": "up"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "spotify-down",
+   "category": "Medien",
+   "name": "Spotify leiser",
+   "desc": "Nur Spotify leiser machen.",
+   "platform": "any",
+   "key": {
+    "name": "Spotify leiser",
+    "title": "Spotify leiser",
+    "action": {
+     "type": "app_volume",
+     "app_name": "spotify",
+     "direction": "down"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "browser-vol-down",
+   "category": "Medien",
+   "name": "Browser leiser",
+   "desc": "Nur den Browser leiser machen.",
+   "platform": "any",
+   "key": {
+    "name": "Browser leiser",
+    "title": "Browser leiser",
+    "action": {
+     "type": "app_volume",
+     "app_name": "firefox",
+     "direction": "down"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "obs-record",
+   "category": "Streaming",
+   "name": "OBS Aufnahme",
+   "desc": "Aufnahme in OBS starten/stoppen (Kürzel in OBS unter Einstellungen → Hotkeys festlegen, hier F13).",
+   "platform": "any",
+   "key": {
+    "name": "OBS Aufnahme",
+    "title": "OBS Aufnahme",
+    "action": {
+     "type": "hotkey",
+     "keys": "f13"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "obs-scene",
+   "category": "Streaming",
+   "name": "OBS Szene wechseln",
+   "desc": "Szene in OBS wechseln (Kürzel in OBS festlegen, hier F14).",
+   "platform": "any",
+   "key": {
+    "name": "OBS Szene wechseln",
+    "title": "OBS Szene wechseln",
+    "action": {
+     "type": "hotkey",
+     "keys": "f14"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "screenshot",
+   "category": "Alltag",
+   "name": "Screenshot",
+   "desc": "Bildschirmfoto aufnehmen.",
+   "platform": "any",
+   "key": {
+    "name": "Screenshot",
+    "title": "Screenshot",
+    "action": {
+     "type": "hotkey",
+     "keys": "printscreen"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "copy",
+   "category": "Alltag",
+   "name": "Kopieren",
+   "desc": "Strg+C",
+   "platform": "any",
+   "key": {
+    "name": "Kopieren",
+    "title": "Kopieren",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+c"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "paste",
+   "category": "Alltag",
+   "name": "Einfügen",
+   "desc": "Strg+V",
+   "platform": "any",
+   "key": {
+    "name": "Einfügen",
+    "title": "Einfügen",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+v"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "undo",
+   "category": "Alltag",
+   "name": "Rückgängig",
+   "desc": "Strg+Z",
+   "platform": "any",
+   "key": {
+    "name": "Rückgängig",
+    "title": "Rückgängig",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+z"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "save",
+   "category": "Alltag",
+   "name": "Speichern",
+   "desc": "Strg+S",
+   "platform": "any",
+   "key": {
+    "name": "Speichern",
+    "title": "Speichern",
+    "action": {
+     "type": "hotkey",
+     "keys": "ctrl+s"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "lock",
+   "category": "Alltag",
+   "name": "Bildschirm sperren",
+   "desc": "Sperrt den PC.",
+   "platform": "windows",
+   "key": {
+    "name": "Bildschirm sperren",
+    "title": "Bildschirm sperren",
+    "action": {
+     "type": "open",
+     "linux_command": "rundll32.exe user32.dll,LockWorkStation"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "lock-linux",
+   "category": "Alltag",
+   "name": "Bildschirm sperren",
+   "desc": "Sperrt den PC.",
+   "platform": "linux",
+   "key": {
+    "name": "Bildschirm sperren",
+    "title": "Bildschirm sperren",
+    "action": {
+     "type": "open",
+     "linux_command": "loginctl lock-session"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "web-youtube",
+   "category": "Websites",
+   "name": "YouTube",
+   "desc": "Öffnet YouTube.",
+   "platform": "any",
+   "key": {
+    "name": "YouTube",
+    "title": "YouTube",
+    "action": {
+     "type": "website",
+     "url": "https://www.youtube.com"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "web-github",
+   "category": "Websites",
+   "name": "GitHub",
+   "desc": "Öffnet GitHub.",
+   "platform": "any",
+   "key": {
+    "name": "GitHub",
+    "title": "GitHub",
+    "action": {
+     "type": "website",
+     "url": "https://github.com"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "web-mail",
+   "category": "Websites",
+   "name": "E-Mail",
+   "desc": "Öffnet GMX Mail.",
+   "platform": "any",
+   "key": {
+    "name": "E-Mail",
+    "title": "E-Mail",
+    "action": {
+     "type": "website",
+     "url": "https://www.gmx.net"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "web-chatgpt",
+   "category": "Websites",
+   "name": "Claude",
+   "desc": "Öffnet claude.ai.",
+   "platform": "any",
+   "key": {
+    "name": "Claude",
+    "title": "Claude",
+    "action": {
+     "type": "website",
+     "url": "https://claude.ai"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "web-translate",
+   "category": "Websites",
+   "name": "Übersetzer",
+   "desc": "Öffnet DeepL.",
+   "platform": "any",
+   "key": {
+    "name": "Übersetzer",
+    "title": "Übersetzer",
+    "action": {
+     "type": "website",
+     "url": "https://www.deepl.com/translator"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-browser",
+   "category": "Programme",
+   "name": "Browser",
+   "desc": "Startet Firefox.",
+   "platform": "any",
+   "key": {
+    "name": "Browser",
+    "title": "Browser",
+    "action": {
+     "type": "open",
+     "linux_command": "firefox"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-terminal",
+   "category": "Programme",
+   "name": "Terminal",
+   "desc": "Öffnet ein Terminal.",
+   "platform": "linux",
+   "key": {
+    "name": "Terminal",
+    "title": "Terminal",
+    "action": {
+     "type": "open",
+     "linux_command": "gnome-terminal"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-files",
+   "category": "Programme",
+   "name": "Dateien",
+   "desc": "Öffnet den Dateimanager im Home-Ordner.",
+   "platform": "linux",
+   "key": {
+    "name": "Dateien",
+    "title": "Dateien",
+    "action": {
+     "type": "open",
+     "linux_command": "xdg-open ~"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-files-win",
+   "category": "Programme",
+   "name": "Explorer",
+   "desc": "Öffnet den Explorer.",
+   "platform": "windows",
+   "key": {
+    "name": "Explorer",
+    "title": "Explorer",
+    "action": {
+     "type": "open",
+     "linux_command": "explorer"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-calc",
+   "category": "Programme",
+   "name": "Taschenrechner",
+   "desc": "Startet den Rechner.",
+   "platform": "linux",
+   "key": {
+    "name": "Taschenrechner",
+    "title": "Taschenrechner",
+    "action": {
+     "type": "open",
+     "linux_command": "gnome-calculator"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-calc-win",
+   "category": "Programme",
+   "name": "Taschenrechner",
+   "desc": "Startet den Rechner.",
+   "platform": "windows",
+   "key": {
+    "name": "Taschenrechner",
+    "title": "Taschenrechner",
+    "action": {
+     "type": "open",
+     "linux_command": "calc"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "app-code",
+   "category": "Programme",
+   "name": "VS Code",
+   "desc": "Startet Visual Studio Code.",
+   "platform": "any",
+   "key": {
+    "name": "VS Code",
+    "title": "VS Code",
+    "action": {
+     "type": "open",
+     "linux_command": "code"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "stat-cpu",
+   "category": "System",
+   "name": "CPU-Last",
+   "desc": "Live-Anzeige der Prozessorauslastung.",
+   "platform": "any",
+   "key": {
+    "name": "CPU-Last",
+    "title": "CPU-Last",
+    "action": {
+     "type": "live_stat",
+     "metric": "cpu"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "stat-ram",
+   "category": "System",
+   "name": "RAM",
+   "desc": "Live-Anzeige des Arbeitsspeichers.",
+   "platform": "any",
+   "key": {
+    "name": "RAM",
+    "title": "RAM",
+    "action": {
+     "type": "live_stat",
+     "metric": "ram"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "stat-gpu",
+   "category": "System",
+   "name": "GPU-Last",
+   "desc": "Live-Anzeige der Grafikkarte.",
+   "platform": "any",
+   "key": {
+    "name": "GPU-Last",
+    "title": "GPU-Last",
+    "action": {
+     "type": "live_stat",
+     "metric": "gpu_load"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "stat-cputemp",
+   "category": "System",
+   "name": "CPU-Temperatur",
+   "desc": "Live-Temperatur des Prozessors.",
+   "platform": "any",
+   "key": {
+    "name": "CPU-Temperatur",
+    "title": "CPU-Temperatur",
+    "action": {
+     "type": "live_stat",
+     "metric": "cpu_temp"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "stat-gputemp",
+   "category": "System",
+   "name": "GPU-Temperatur",
+   "desc": "Live-Temperatur der Grafikkarte.",
+   "platform": "any",
+   "key": {
+    "name": "GPU-Temperatur",
+    "title": "GPU-Temperatur",
+    "action": {
+     "type": "live_stat",
+     "metric": "gpu_temp"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "stat-top1",
+   "category": "System",
+   "name": "Top-Programm",
+   "desc": "Das Programm mit der höchsten CPU-Last.",
+   "platform": "any",
+   "key": {
+    "name": "Top-Programm",
+    "title": "Top-Programm",
+    "action": {
+     "type": "top_process",
+     "metric": "cpu",
+     "rank": 0
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "timer-25",
+   "category": "Zeit",
+   "name": "Pomodoro 25 min",
+   "desc": "25-Minuten-Timer zum Lernen und Arbeiten.",
+   "platform": "any",
+   "key": {
+    "name": "Pomodoro 25 min",
+    "title": "Pomodoro 25 min",
+    "action": {
+     "type": "timer",
+     "duration_min": 25,
+     "style": "analog"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "timer-5",
+   "category": "Zeit",
+   "name": "Pause 5 min",
+   "desc": "5-Minuten-Pausentimer.",
+   "platform": "any",
+   "key": {
+    "name": "Pause 5 min",
+    "title": "Pause 5 min",
+    "action": {
+     "type": "timer",
+     "duration_min": 5,
+     "style": "digital"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "timer-60",
+   "category": "Zeit",
+   "name": "Stunde",
+   "desc": "60-Minuten-Timer.",
+   "platform": "any",
+   "key": {
+    "name": "Stunde",
+    "title": "Stunde",
+    "action": {
+     "type": "timer",
+     "duration_min": 60,
+     "style": "digital"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "nav-next",
+   "category": "Navigation",
+   "name": "Nächste Seite",
+   "desc": "Blättert eine Seite weiter.",
+   "platform": "any",
+   "key": {
+    "name": "Nächste Seite",
+    "title": "Nächste Seite",
+    "action": {
+     "type": "page_next"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "nav-prev",
+   "category": "Navigation",
+   "name": "Vorherige Seite",
+   "desc": "Blättert eine Seite zurück.",
+   "platform": "any",
+   "key": {
+    "name": "Vorherige Seite",
+    "title": "Vorherige Seite",
+    "action": {
+     "type": "page_previous"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  },
+  {
+   "id": "ha-light",
+   "category": "Smart Home",
+   "name": "Licht schalten",
+   "desc": "Schaltet ein Licht in Home Assistant (Entity eintragen).",
+   "platform": "any",
+   "key": {
+    "name": "Licht schalten",
+    "title": "Licht schalten",
+    "action": {
+     "type": "ha_toggle",
+     "entity_id": "light.beispiel"
+    },
+    "icon": {
+     "type": "generated"
+    }
+   }
+  }
+ ]
+}
