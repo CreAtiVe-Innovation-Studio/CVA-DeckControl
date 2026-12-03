@@ -4,6 +4,8 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-03
+
 ### Added
 - Windows: CPU and GPU temperatures from LibreHardwareMonitor (`localhost:8085`, cached 2 s); without LHM running the values stay empty.
 - `top_process` action (DECK ONE): tiles showing the three programs with the
