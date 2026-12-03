@@ -153,6 +153,9 @@ def _check_keys(keys: dict, base: list, device: str, count: int, ctx: dict, out:
         action = key.get("action") or {}
         types.add(action.get("type"))
         _check_action(action, kp + ["action"], device, ctx, out)
+        ind = key.get("indicator")
+        if ind is not None and not (isinstance(ind, dict) and str(ind.get("check", "")).strip()):
+            out.append(_issue("error", kp + ["indicator"], "indicator-invalid", "Die Zustandsanzeige braucht einen Prüfbefehl („check“)."))
         _check_icon(key.get("icon") or {}, kp + ["icon"], out)
     return types
 

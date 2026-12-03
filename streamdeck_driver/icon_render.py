@@ -533,7 +533,7 @@ _WEATHER_LABELS_DE = {
 
 def _draw_centered_outlined(draw: ImageDraw.ImageDraw, text: str, font, width: int, y: int) -> None:
     bbox = draw.textbbox((0, 0), text, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    tw = bbox[2] - bbox[0]
     x = (width - tw) // 2 - bbox[0]
     ty = y - bbox[1]
     draw.text((x + 1, ty + 1), text, font=font, fill=(0, 0, 0))
@@ -834,6 +834,24 @@ def add_error_badge(img: Image.Image) -> Image.Image:
     bbox = draw.textbbox((0, 0), text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
     draw.text((cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1]), text, font=font, fill=(255, 255, 255, 255))
+    return out
+
+
+def add_state_badge(img: Image.Image, on: bool | None) -> Image.Image:
+    """Zustandspunkt unten links: gruen gefuellt = an, grauer Ring = aus, nichts solange unbekannt."""
+    if on is None:
+        return img
+    out = img.convert("RGB").copy()
+    w, h = out.size
+    r = max(6, round(min(w, h) * 0.085))
+    margin = max(3, round(min(w, h) * 0.06))
+    cx, cy = margin + r, h - margin - r
+    draw = ImageDraw.Draw(out, "RGBA")
+    draw.ellipse([cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2], fill=(0, 0, 0, 170))
+    if on:
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(46, 204, 113, 255))
+    else:
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(150, 150, 150, 255), width=max(2, r // 3))
     return out
 
 

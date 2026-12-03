@@ -22,6 +22,8 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
   `python -m streamdeck_driver.lhm`; backs off for 10 s when LHM is not running.
 
 ### Added (reliability)
+- Key state indicator: `indicator: {check: <command>}` shows a green dot / grey ring (command exit code 0 = on), polled in
+  the background; editable in the settings page (Pro mode).
 - **Hot reload**: the driver picks up a changed `profiles.yaml` within a second (no restart); a broken file is
   rejected and the previous configuration stays active.
 - **Visible errors**: if a key's action fails (program not found, unreadable hotkey, ...) the key shows a red "!" for

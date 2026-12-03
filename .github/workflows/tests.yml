@@ -5,18 +5,30 @@ on:
   pull_request:
 
 jobs:
-  pytest:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Volle requirements.txt statt einer Minimal-Liste: hidapi/pyusb
-      # installieren auf ubuntu-latest problemlos ueber vorkompilierte Wheels
-      # (verifiziert), und ein zweites, unabhaengiges Set haette genau das
-      # Risiko, das den allerersten CI-Lauf hier gebrochen hat (ein Modul
-      # importierte transitiv psutil/pyusb, die nicht in der Minimal-Liste
-      # standen - siehe Commit-Historie).
+      - run: pip install ruff
+      - run: ruff check .
+
+  pytest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      # Volle requirements.txt (hidapi/pyusb/pycaw haben Wheels auf beiden Systemen): ein zweites,
+      # abgespecktes Set hatte schon einmal einen CI-Lauf gebrochen (transitiver Import).
       - run: pip install -r requirements.txt pytest
       - run: pytest -v

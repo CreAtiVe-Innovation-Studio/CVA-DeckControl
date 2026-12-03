@@ -9,10 +9,10 @@ import logging
 import threading
 import time
 
-from . import actions, ha_client, hw_monitor, lhm, live_view, location_map, platform_backend, process_monitor, radar, timer_engine
+from . import actions, ha_client, hw_monitor, lhm, live_view, state_probe, location_map, platform_backend, process_monitor, radar, timer_engine
 from .devices.deckone import DeckOne
 from .icon_render import (
-    add_error_badge, blank_icon, render_key_icon, render_stat_card, render_timer_card,
+    add_error_badge, add_state_badge, blank_icon, render_key_icon, render_stat_card, render_timer_card,
     render_toggle_card, render_weather_forecast_card, zoom_icon,
 )
 from .paths import app_root
@@ -216,6 +216,12 @@ class DeckOneController:
         self._set_key_image(key_index, card)
 
     def _render_key_icon_for(self, key: dict, stats: dict | None, size: tuple[int, int], key_index: int = -1):
+        card = self._render_key_card(key, stats, size, key_index)
+        if state_probe.has_indicator(key):
+            card = add_state_badge(card, state_probe.state(key["indicator"]))
+        return card
+
+    def _render_key_card(self, key: dict, stats: dict | None, size: tuple[int, int], key_index: int = -1):
         action_type = key.get("action", {}).get("type")
         if action_type == "live_stat":
             return self._render_stat_key(key, stats, size)
@@ -400,7 +406,8 @@ class DeckOneController:
 
         def _run():
             while not self._refresh_stop.wait(SYSTEM_REFRESH_INTERVAL_S):
-                if self.active_profile in ("system", "ki", "home", "radar", "timer", "wo_ist", "wetter_vorhersage") and self.device.connected:
+                if (self.active_profile in ("system", "ki", "home", "radar", "timer", "wo_ist", "wetter_vorhersage")
+                        or any(state_probe.has_indicator(k) for k in self._current_page_keys().values())) and self.device.connected:
                     try:
                         if self.active_profile == "wetter_vorhersage":
                             # Nutzerwunsch 2026-09-08: die Seite soll von

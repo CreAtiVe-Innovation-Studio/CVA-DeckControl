@@ -714,3 +714,26 @@ angefasst werden:
 - `streamdeck_driver/devices/base.py`, `deckone.py`, `elgato_mini.py` - Low-Level-USB-Protokoll (Wake/Bild-Upload/Tastenevents), nur bei Hardware-Problemen relevant, siehe Memory `project_streamdeck_deckone_protocol`
 - `streamdeck_driver/manifest_parser.py`, `action_translation.py` - Einmal-Import der alten Windows-Manifeste, nicht mehr im Normalbetrieb genutzt
 - `streamdeck_driver/process_monitor.py` - nur das Top-5-Prozesse-Popup hinter `live_stat` (Abschnitt 4.6), kein eigener Action-Type
+
+## 4.15 Zustandsanzeige (`indicator`) und Hot-Reload
+
+Jede Taste auf dem DECK ONE kann einen an/aus-Punkt zeigen:
+
+```yaml
+indicator:
+  check: "pactl get-source-mute @DEFAULT_SOURCE@ | grep -q yes"   # Exit-Code 0 = AN
+  interval_s: 5                                                   # optional, Standard 5
+```
+
+Gruener Punkt unten links = an, grauer Ring = aus, nichts = noch unbekannt. Der Befehl laeuft im Hintergrund
+(Zeitlimit 3 s, Zwischenspeicher) - das Zeichnen wartet nie darauf. Seiten mit Zustandsanzeige werden wie die
+Live-Seiten alle 3 s aufgefrischt. Siehe [`state_probe.py`](streamdeck_driver/state_probe.py).
+
+**Hot-Reload:** Der Treiber beobachtet `config/profiles.yaml` und uebernimmt Aenderungen nach ca. einer Sekunde
+ohne Neustart (Profile, Seiten, Tasten, Fenster-Layouts, Auto-Profilwechsel). Eine kaputte Datei wird abgelehnt,
+die bisherige Konfiguration bleibt aktiv (Meldung im Log).
+
+**Fehler sichtbar:** Schlaegt die Aktion einer Taste fehl, zeigt sie ein paar Sekunden ein rotes Ausrufezeichen.
+
+**Tastenkombinationen:** `hotkey` und `layout_hotkey` nehmen `keys: ctrl+shift+m` (lesbar). `vkeycode` + `ctrl/shift/alt`
+funktionieren weiter (alte/importierte Profile).

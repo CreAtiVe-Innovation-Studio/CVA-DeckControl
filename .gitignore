@@ -36,3 +36,6 @@ build/
 
 # Laufzeit-Zustand: zuletzt aktives DECK-ONE-Profil
 config/active_profile.state
+
+# Lokale Notizen/Tests
+scratch_*

@@ -77,11 +77,15 @@ to test against it stays unverified — see "Platform support" below.
 
 ## Setup
 
-**Linux:** `./install.sh` handles venv + dependencies + config templates in
-one step (never overwrites an existing `config/*.yaml`). Then:
+**Linux:** `./install.sh --all` does venv + dependencies + config templates +
+USB rules (sudo, once) + autostart service in one go (never overwrites an
+existing `config/*.yaml`; `./uninstall.sh` removes service and rules again).
+Without `--all`: `--udev` and `--service` separately. Then check everything
+and start building keys:
 
 ```
-.venv/bin/python3 -m streamdeck_driver.daemon
+.venv/bin/python -m streamdeck_driver diagnose
+.venv/bin/python -m streamdeck_driver gui
 ```
 
 **Windows:** either install Python yourself + `pip install -r requirements.txt`,
@@ -107,7 +111,7 @@ load correctly, autostart works).
    inside it) — for generated icons/sounds/avatars, see `tools/generate_*.py`.
    Without your own assets, icon rendering falls back to procedurally drawn
    placeholders; the driver still runs fine.
-4. Start: `python3 -m streamdeck_driver.daemon`
+4. Start: `python3 -m streamdeck_driver run`
 
 ## Prebuilt Windows .exe
 
@@ -137,22 +141,36 @@ The settings GUI is built into the `.exe` (no separate Python script
 needed) — reachable via the `open_gui` key or directly at
 `http://127.0.0.1:8420` once `CVA-DeckControl.exe` is running.
 
-## Settings GUI
+## Settings page — build keys without touching YAML
 
-`python3 gui/server.py` — a local browser interface (no Flask/FastAPI,
-pure Python standard library) for editing every key/page/profile instead
-of hand-editing YAML, at `http://127.0.0.1:8420`. Can also be opened from a
-physical key (action type `open_gui` — starts the GUI if it isn't running
-yet and opens it in the browser).
+```
+python -m streamdeck_driver gui          # opens http://127.0.0.1:8420
+```
 
-Besides editing individual keys (free choice from every action/icon type),
-the GUI also lets you **create, rename, and delete pages and profiles**
-directly (+/✎/✕ icons next to every entry in the sidebar) — new DECK ONE
-pages automatically get `page_next`/`page_previous` keys wired up, as long
-as those key slots are free. The key editor also has "Copy from an
-existing key" — a list of every key already configured anywhere in the
-system, letting you reuse an existing key's action+icon as a starting
-point instead of typing everything again.
+…or put an `open_gui` key on your deck. Everything runs locally; changes are applied by the running driver within a
+second (hot reload), every save keeps a backup you can restore from the page.
+
+**Beginner mode** — *"what should the key do?"*
+- Click an empty slot, pick a goal (open a program, website, hotkey, volume, live system value, timer, Home
+  Assistant, …) or one of **40+ ready-made keys** (mic mute, play/pause, OBS, screenshots, Pomodoro timer, …).
+- The hotkey field has a **recorder** — press the combination, done (`ctrl+shift+m`). No key codes.
+- Every key shows a **live preview rendered by the driver itself**, plus a **▶ test** button.
+- Give a key a picture from the library, upload your own, or **create one in the built-in icon studio**
+  (emoji/symbol, gradient or neon style, label).
+- A check flags what would not work (unknown program, missing picture, page without "next page" key, …) and jumps
+  to the key.
+
+**Pro mode** — everything else
+- Multi-select, drag & drop between slots *and* pages, copy/paste/duplicate, long-press actions.
+- Raw **YAML per key, per page or for the whole file**, with line-accurate errors; search & replace across all
+  actions; command palette (`Ctrl+K`), undo/redo, history with **diff and one-click restore**.
+- Automatic profile switching by foreground app; the same action schema drives forms, wizard and checks.
+
+Command line: `python -m streamdeck_driver check` (validate the config), `diagnose` (devices, permissions,
+libraries — paste the output into a bug report), `version`.
+
+The page only talks to `localhost`, rejects requests from other websites and needs a per-session token for every
+write.
 
 ## Building your own features
 
@@ -287,7 +305,15 @@ and was written to the best of my knowledge, but isn't hardened without
 real hardware to check it against. An issue with a log/error helps more
 than silently giving up.
 
+## Troubleshooting
+
+`python -m streamdeck_driver diagnose` shows at a glance whether the devices are found, the USB rules are in place,
+the libraries and config are fine and which optional helpers (`xdotool`, `ydotool`, `wpctl`, LibreHardwareMonitor) are
+missing. A key whose action fails shows a red **!** for a few seconds — the reason is in `logs/daemon.log`.
+
 ## Contributing / reporting issues
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
 
 Issues are welcome — most helpful are: which device/platform, what
 exactly doesn't work, and log output if possible. For the parts marked

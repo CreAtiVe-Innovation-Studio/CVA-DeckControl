@@ -10,7 +10,7 @@ from PIL import Image
 
 
 def render_preview(key: dict, size: int = 200) -> bytes:
-    from streamdeck_driver import hw_monitor, icon_render, process_monitor
+    from streamdeck_driver import hw_monitor, icon_render, process_monitor, state_probe
 
     dims = (size, size)
     action = key.get("action") or {}
@@ -47,6 +47,8 @@ def render_preview(key: dict, size: int = 200) -> bytes:
                                               profile=action.get("profile", ""))
     except Exception:  # eine kaputte Taste darf die Vorschau nie sprengen
         img = icon_render.blank_icon(dims)
+    if state_probe.has_indicator(key):
+        img = icon_render.add_state_badge(img, state_probe._run(str(key["indicator"]["check"])))
     out = io.BytesIO()
     img.convert("RGB").save(out, "PNG")
     return out.getvalue()

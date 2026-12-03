@@ -65,3 +65,10 @@ def test_recipe_catalog_is_valid():
         cfg = deck({"name": "P", "keys": {0: recipe["key"]}}, extra={"window_layouts": {}})
         bad = [i for i in config_check.validate(cfg) if i["level"] == "error"]
         assert not bad, (recipe["id"], bad)
+
+
+def test_indicator_needs_a_check_command():
+    ok = key({"type": "page_next"}); ok["indicator"] = {"check": "true"}
+    bad = key({"type": "page_next"}); bad["indicator"] = {}
+    assert "indicator-invalid" not in codes(deck({"name": "P", "keys": {0: ok}}))
+    assert "indicator-invalid" in codes(deck({"name": "P", "keys": {0: bad}}))

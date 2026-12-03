@@ -1,0 +1,14 @@
+[Unit]
+Description=CVA-DeckControl (Elgato Stream Deck Mini + Streamplify DECK ONE)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=@APP_DIR@
+ExecStart=@PYTHON@ -m streamdeck_driver run
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target graphical-session.target

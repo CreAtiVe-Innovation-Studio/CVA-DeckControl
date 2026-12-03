@@ -1,0 +1,65 @@
+name: Release
+
+# Baut bei jedem Tag vX.Y.Z die Windows-Version (.exe) und ein Linux-Archiv und haengt beides ans GitHub-Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller tools/build_windows_exe.spec --distpath dist --workpath build --noconfirm
+      - name: Paket zusammenstellen
+        shell: pwsh
+        run: |
+          $dir = "dist/CVA-DeckControl"
+          New-Item -ItemType Directory -Force "$dir/config" | Out-Null
+          Copy-Item config/*.example.yaml "$dir/config/"
+          Copy-Item README.md, LICENSE, CHANGELOG.md, SEITEN-LOGIK.md $dir
+          Compress-Archive -Path $dir -DestinationPath "CVA-DeckControl-${{ github.ref_name }}-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: CVA-DeckControl-*-windows.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archiv bauen (Quellcode + Installer + udev/systemd-Vorlagen)
+        run: |
+          name="CVA-DeckControl-${{ github.ref_name }}-linux"
+          git archive --format=tar.gz --prefix="$name/" -o "$name.tar.gz" HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: CVA-DeckControl-*-linux.tar.gz
+
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Release anlegen oder ergaenzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" CVA-DeckControl-*.zip CVA-DeckControl-*.tar.gz --clobber
+          else
+            gh release create "$tag" CVA-DeckControl-*.zip CVA-DeckControl-*.tar.gz --title "$tag" --generate-notes
+          fi

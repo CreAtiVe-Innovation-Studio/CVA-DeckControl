@@ -251,7 +251,7 @@ function goto(path) {
 
 /* ============================ Vorschau ============================ */
 const previewCache = new Map();
-function previewKey(key) { return JSON.stringify({ n: key.name, t: key.title, a: key.action, i: key.icon }); }
+function previewKey(key) { return JSON.stringify({ n: key.name, t: key.title, a: key.action, i: key.icon, s: key.indicator }); }
 async function previewURL(key, size = 200, fresh = false) {
   const ck = previewKey(key) + size;
   if (!fresh && previewCache.has(ck)) return previewCache.get(ck);
@@ -514,6 +514,11 @@ function renderInspector() {
     el.append(h("div", { class: "sec" }, h("h3", {}, "Langer Druck (ab 0,6 s)"),
       long ? h("div", { class: "actioncard" }, h("div", { class: "g" }, actionSpec(long.type)?.glyph || "?"), h("div", { class: "grow" }, h("b", {}, actionSummary(long))), h("button", { class: "btn small", onclick: () => set("Langer Druck", k => { delete k.action_long; }) }, "Entfernen")) : "",
       h("button", { class: "btn small", style: { marginTop: "8px" }, onclick: () => openPicker(S.sel.dev, k => set("Langer Druck", t => { t.action_long = k.action; }), { onlyActions: true }) }, long ? "Ändern" : "＋ Aktion bei langem Druck")));
+    const ind = key.indicator || {};
+    const chk = h("input", { type: "text", value: ind.check || "", placeholder: "Befehl; Exit-Code 0 = AN (leer = keine Anzeige)", "aria-label": "Prüfbefehl" });
+    chk.addEventListener("change", () => set("Zustandsanzeige", k => { const v = chk.value.trim(); if (v) k.indicator = { ...(k.indicator || {}), check: v }; else delete k.indicator; }));
+    el.append(h("div", { class: "sec" }, h("h3", {}, "Zustandsanzeige (an/aus-Punkt)"), chk,
+      h("div", { class: "help", style: { color: "var(--muted)", marginTop: "4px" } }, "Grüner Punkt auf der Taste, solange der Befehl erfolgreich (Exit-Code 0) endet – z. B. um zu zeigen, ob ein Mikro stumm ist.")));
     const ta = h("textarea", { spellcheck: "false", "aria-label": "Taste als YAML" }); yamlOf(key).then(y => { ta.value = y; });
     const msg = h("div", { class: "help", style: { color: "var(--err)" } });
     el.append(h("div", { class: "sec" }, h("h3", {}, "Taste als YAML (Profi)"), ta, msg,
