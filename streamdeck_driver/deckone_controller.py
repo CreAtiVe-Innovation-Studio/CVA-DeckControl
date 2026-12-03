@@ -1,8 +1,7 @@
 """DECK-ONE-Controller: verwaltet die 5 Profile (streaming/nachhilfe/studium/
 kreativ/audio) mit ihren jeweiligen Seiten, rendert die aktuelle Seite,
-verarbeitet Tastendruecke. Profilwechsel wird von aussen (typischerweise vom
-ElgatoController, siehe unified_daemon.py) ausgeloest - DECK ONE selbst hat
-in unserer Config keine eigenen switch_profile-Tasten."""
+verarbeitet Tastendruecke. Profilwechsel kommt typischerweise vom ElgatoController
+(siehe daemon.py), geht aber auch ueber eine eigene switch_profile-Taste."""
 from __future__ import annotations
 
 import logging
@@ -560,6 +559,10 @@ class DeckOneController:
                 self._switch_page(+1)
             elif action_type == "page_previous":
                 self._switch_page(-1)
+            elif action_type == "switch_profile":
+                # Auch auf dem DECK ONE selbst moeglich (z. B. Taste "Unterricht" auf einer Themes-/MathLern-Seite) -
+                # fiel bisher in dispatch() und tat nichts.
+                self.switch_profile(action.get("profile", ""))
             elif action_type == "live_stat":
                 self.render_current_page()  # manuelles Sofort-Auffrischen bei Druck
                 metric = action.get("metric", "")

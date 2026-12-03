@@ -31,6 +31,10 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - `python -m streamdeck_driver diagnose` (devices, permissions, libraries, config, helpers - paste into bug reports),
   `check`, `gui`, `version`.
 
+### Fixed
+- `switch_profile` keys placed on the DECK ONE itself (e.g. "Unterricht" on a MathLern page) did nothing; only the Elgato
+  Mini could switch profiles. Found by the new simulated-device tests (`tests/fake_device.py`).
+
 ### Security
 - The settings server only answers `localhost`/`127.0.0.1` Hosts, rejects foreign `Origin`s and requires a per-session
   token for every write. Before, any website open in the browser could POST a config to `127.0.0.1:8420` and so make
