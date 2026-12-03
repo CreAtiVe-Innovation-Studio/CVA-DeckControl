@@ -353,15 +353,17 @@ class DeckOneController:
     def _render_top_process_key(self, key: dict, size: tuple[int, int]):
         """Kachel fuer das Programm auf Rang `rank` (0 = hoechste Last) der
         Live-Rangliste - Programmname + Prozent (siehe process_monitor.top_programs).
-        metric 'cpu' (Standard, % der ganzen CPU) oder 'ram' (% des Arbeitsspeichers)."""
+        metric 'cpu' (Standard), 'ram', 'gpu' oder 'cpu_gpu' (groessere der beiden Lasten); die Kachel
+        nennt immer, welche Last gemeint ist."""
         action = key.get("action", {})
         metric = action.get("metric", "cpu")
         rank = int(action.get("rank", 0))
-        ranking = process_monitor.top_programs(metric, n=rank + 1)
+        ranking = process_monitor.top_programs_tagged(metric, n=rank + 1)
         if rank >= len(ranking):
             return render_stat_card(size, f"Platz {rank + 1}", value=None, unit="", value_text="--", color_percent=0)
-        name, pct = ranking[rank]
-        label = name if len(name) <= 10 else name[:9] + "…"
+        name, pct, tag = ranking[rank]
+        # Kennzeichnung der Last ("CPU"/"GPU"/"VRAM"/"RAM") steht immer vor dem Programmnamen
+        label = f"{tag} {name}" if len(tag) + 1 + len(name) <= 11 else f"{tag} {name[:10 - len(tag)]}…"
         value_text = f"{pct:.0f}%" if pct >= 1 or pct == 0 else "<1%"
         return render_stat_card(size, label, pct, "%", value_text=value_text, color_percent=pct)
 

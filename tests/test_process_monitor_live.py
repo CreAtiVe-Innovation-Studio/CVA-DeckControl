@@ -85,3 +85,14 @@ def test_vanished_process_does_not_crash(monkeypatch):
     _install(monkeypatch, [Gone(1, "gone.exe"), FakeProc(2, "ok.exe", cpu=4.0)])
     assert pm.top_programs("cpu", n=3) == [("ok", 1.0)]
 
+
+
+def test_tagged_ranking_names_the_load(monkeypatch):
+    from streamdeck_driver import process_monitor as pm
+    monkeypatch.setattr(pm, "top_programs", lambda metric, n=3: ([("firefox", 12.0), ("code", 5.0)] if metric == "cpu" else [("firefox", 1.0)])[:n])
+    monkeypatch.setattr(pm, "_live_gpu", lambda: [("game", 80.0), ("firefox", 3.0)])
+    assert pm.top_programs_tagged("cpu", 1) == [("firefox", 12.0, "CPU")]
+    assert pm.top_programs_tagged("ram", 1) == [("firefox", 1.0, "RAM")]
+    assert pm.top_programs_tagged("gpu", 1) == [("game", 80.0, pm.gpu_tag())]
+    top = pm.top_programs_tagged("cpu_gpu", 3)
+    assert top[0] == ("game", 80.0, pm.gpu_tag()) and top[1] == ("firefox", 12.0, "CPU")

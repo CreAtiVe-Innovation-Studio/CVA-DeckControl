@@ -22,6 +22,9 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
   `python -m streamdeck_driver.lhm`; backs off for 10 s when LHM is not running.
 
 ### Added (reliability)
+- `top_process` can rank by GPU load (`metric: gpu`) or by the larger of CPU and GPU (`cpu_gpu`); every tile is labelled with
+  the load it shows (`CPU`/`GPU`/`VRAM`/`RAM` before the program name). Windows: per-process 3D engine counters;
+  Linux/AMD: graphics memory share (`VRAM`), since `rocm-smi` has no per-process load.
 - Key state indicator: `indicator: {check: <command>}` shows a green dot / grey ring (command exit code 0 = on), polled in
   the background; editable in the settings page (Pro mode).
 - **Hot reload**: the driver picks up a changed `profiles.yaml` within a second (no restart); a broken file is

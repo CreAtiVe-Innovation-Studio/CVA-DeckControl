@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import subprocess
+import sys
 import threading
 import time
 
@@ -193,6 +195,89 @@ def top_programs(metric: str = "cpu", n: int = 3) -> list[tuple[str, float]]:
             result = cached[1] if cached else []
         _live_cache[metric] = (time.monotonic(), result)
         return result[:n]
+
+
+# -- GPU-Last pro Programm (fuer 'top_process' mit metric gpu / cpu_gpu) ------------------------
+#
+# Windows: Pro-Prozess-3D-Last aus den Performance-Countern '\\GPU Engine(*engtype_3D)' (Instanzname enthaelt die
+# PID) - herstellerunabhaengig. Linux/AMD: rocm-smi liefert keine Last pro Prozess, deshalb der VRAM-Anteil
+# als Naeherung; die Kachel traegt dann die Kennzeichnung "VRAM" statt "GPU", damit nichts Falsches suggeriert wird.
+# Die Messung dauert (PowerShell ~3 s), deshalb laeuft sie in einem Hintergrund-Thread; die Kacheln lesen nur
+# den Zwischenspeicher.
+
+GPU_REFRESH_S = 4.0
+_gpu_lock = threading.Lock()
+_gpu_result: list[tuple[str, float]] = []
+_gpu_thread_started = False
+
+
+def gpu_tag() -> str:
+    return "GPU" if sys.platform == "win32" else "VRAM"
+
+
+def _gpu_by_program_windows() -> list[tuple[str, float]]:
+    proc = subprocess.run(
+        ["powershell", "-NoProfile", "-Command",
+         "(Get-Counter '\\GPU Engine(*engtype_3D)\\Utilization Percentage' -ErrorAction SilentlyContinue).CounterSamples | "
+         "ForEach-Object { $_.InstanceName + '|' + $_.CookedValue }"],
+        capture_output=True, text=True, timeout=8, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    per_pid: dict[int, float] = {}
+    for line in proc.stdout.splitlines():
+        m = re.match(r"pid_(\d+)_.*\|([\d.,]+)", line.strip())
+        if m:
+            per_pid[int(m.group(1))] = per_pid.get(int(m.group(1)), 0.0) + float(m.group(2).replace(",", "."))
+    return _group_by_name(per_pid)
+
+
+def _group_by_name(per_pid: dict[int, float]) -> list[tuple[str, float]]:
+    totals: dict[str, float] = {}
+    for pid, pct in per_pid.items():
+        try:
+            name = pretty_process_name(psutil.Process(pid).name())
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+        totals[name] = totals.get(name, 0.0) + pct
+    return sorted(((n, min(100.0, p)) for n, p in totals.items()), key=lambda x: x[1], reverse=True)
+
+
+def _gpu_refresh_loop() -> None:
+    global _gpu_result
+    while True:
+        try:
+            if sys.platform == "win32":
+                result = _gpu_by_program_windows()
+            else:
+                result = [(pretty_process_name(n), p) for n, p in top_processes_by_gpu(n=20, min_percent=0.0)]
+            with _gpu_lock:
+                _gpu_result = result
+        except Exception:
+            logger.debug("GPU-Last pro Programm nicht lesbar", exc_info=True)
+        time.sleep(GPU_REFRESH_S)
+
+
+def _live_gpu() -> list[tuple[str, float]]:
+    global _gpu_thread_started
+    if not _gpu_thread_started:
+        _gpu_thread_started = True
+        threading.Thread(target=_gpu_refresh_loop, name="gpu-per-process", daemon=True).start()
+    with _gpu_lock:
+        return list(_gpu_result)
+
+
+def top_programs_tagged(metric: str = "cpu", n: int = 3) -> list[tuple[str, float, str]]:
+    """Wie top_programs(), liefert aber zusaetzlich die Kennzeichnung der Last ("CPU", "RAM", "GPU"/"VRAM").
+    metric 'cpu_gpu': Rangliste nach der groesseren der beiden Lasten; die Kennzeichnung sagt, welche es ist."""
+    if metric == "gpu":
+        return [(name, pct, gpu_tag()) for name, pct in _live_gpu()[:n]]
+    if metric == "cpu_gpu":
+        cpu = dict(top_programs("cpu", n=200))
+        gpu = dict(_live_gpu())
+        rows = [(name, max(cpu.get(name, 0.0), gpu.get(name, 0.0)), gpu_tag() if gpu.get(name, 0.0) > cpu.get(name, 0.0) else "CPU")
+                for name in set(cpu) | set(gpu)]
+        rows.sort(key=lambda r: r[1], reverse=True)
+        return rows[:n]
+    return [(name, pct, "RAM" if metric == "ram" else "CPU") for name, pct in top_programs(metric, n=n)]
 
 
 _METRIC_FUNCS = {

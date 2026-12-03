@@ -294,6 +294,7 @@ Prozentzahl 0-100 ist.
 action:
   type: top_process
   rank: 0        # 0 = Platz 1, 1 = Platz 2, 2 = Platz 3
+  metric: cpu_gpu  # cpu | ram | gpu | cpu_gpu (die groessere von CPU- und GPU-Last zaehlt)
   metric: cpu    # 'cpu' (Standard) oder 'ram'
 ```
 
@@ -737,3 +738,7 @@ die bisherige Konfiguration bleibt aktiv (Meldung im Log).
 
 **Tastenkombinationen:** `hotkey` und `layout_hotkey` nehmen `keys: ctrl+shift+m` (lesbar). `vkeycode` + `ctrl/shift/alt`
 funktionieren weiter (alte/importierte Profile).
+
+**Kennzeichnung:** Die Kachel nennt immer die Last vor dem Programmnamen (`CPU firefox`, `GPU spiel`, `RAM ...`). GPU-Last pro Programm kommt
+unter Windows aus den Performance-Countern (3D-Engine pro Prozess), unter Linux/AMD liefert `rocm-smi` nur den Grafikspeicher-Anteil -
+deshalb steht dort `VRAM` statt `GPU`.

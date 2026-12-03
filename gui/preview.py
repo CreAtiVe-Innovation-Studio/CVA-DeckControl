@@ -30,11 +30,11 @@ def render_preview(key: dict, size: int = 200) -> bytes:
                 value = stats.get(metric)
                 img = icon_render.render_stat_card(dims, label, value, unit, color_percent=value if unit in ("%", "°C") else 0)
         elif atype == "top_process":
-            ranking = process_monitor.top_programs(action.get("metric", "cpu"), n=int(action.get("rank", 0)) + 1)
             rank = int(action.get("rank", 0))
+            ranking = process_monitor.top_programs_tagged(action.get("metric", "cpu"), n=rank + 1)
             if rank < len(ranking):
-                name, pct = ranking[rank]
-                img = icon_render.render_stat_card(dims, name[:10], pct, "%", color_percent=pct)
+                name, pct, tag = ranking[rank]
+                img = icon_render.render_stat_card(dims, f"{tag} {name}"[:11], pct, "%", color_percent=pct)
             else:
                 img = icon_render.render_stat_card(dims, f"Platz {rank + 1}", None, "", value_text="--", color_percent=0)
         elif atype == "timer":

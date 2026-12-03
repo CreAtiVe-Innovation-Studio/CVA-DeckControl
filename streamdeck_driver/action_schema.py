@@ -70,10 +70,11 @@ ACTIONS: dict[str, dict] = {
     },
     "top_process": {
         "label": "Größter Verbraucher", "group": "live", "glyph": "🏆", "devices": ["deckone"],
-        "desc": "Zeigt das Programm mit der höchsten Last (Platz 1, 2, 3 …).",
+        "desc": "Zeigt das Programm mit der höchsten Last (Platz 1, 2, 3 …), gekennzeichnet als CPU, GPU, VRAM oder RAM.",
         "fields": [
             {"name": "rank", "label": "Platz", "type": "number", "default": 0, "hint": "0 = höchste Last, 1 = zweite, …"},
-            {"name": "metric", "label": "Messwert", "type": "select", "options": [["cpu", "CPU"], ["ram", "RAM"]]},
+            {"name": "metric", "label": "Welche Last", "type": "select", "options": [["cpu", "CPU"], ["gpu", "GPU (unter Linux/AMD: Grafikspeicher)"], ["cpu_gpu", "CPU und GPU (die größere zählt)"], ["ram", "RAM"]],
+             "hint": "Die Kachel nennt immer, welche Last gemeint ist: CPU, GPU, VRAM oder RAM vor dem Programmnamen."},
         ],
     },
     "timer": {
