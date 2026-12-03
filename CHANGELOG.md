@@ -4,6 +4,11 @@ Format loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- `top_process` action (DECK ONE): tiles showing the three programs with the
+  highest CPU (or RAM) usage, grouped by program name (`rank`, `metric`).
+- Window layouts: negative `order` counts from the right (`-1` = rightmost window).
+
 ## [1.10.0] - 2026-11-05
 
 ### Added

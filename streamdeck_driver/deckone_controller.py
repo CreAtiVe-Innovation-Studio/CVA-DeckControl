@@ -218,6 +218,8 @@ class DeckOneController:
         action_type = key.get("action", {}).get("type")
         if action_type == "live_stat":
             return self._render_stat_key(key, stats, size)
+        if action_type == "top_process":
+            return self._render_top_process_key(key, size)
         if action_type == "ha_sensor":
             return self._render_ha_key(key, size)
         if action_type == "weather_forecast":
@@ -307,7 +309,7 @@ class DeckOneController:
         """Kurzer Zoom-Puls auf der gedrueckten Taste als visuelles Feedback -
         bei Seiten-/Profilwechsel ausgelassen, da sich der Bildschirm dabei
         ohnehin sofort komplett neu aufbaut."""
-        if action_type in ("page_next", "page_previous", "switch_profile", "live_stat", "timer", "live_view_toggle"):
+        if action_type in ("page_next", "page_previous", "switch_profile", "live_stat", "top_process", "timer", "live_view_toggle"):
             return  # live_stat/timer/live_view_toggle rendern sich beim Druck ohnehin sofort neu (Sofort-Refresh)
         size = self.device.info.image_size
         stats = hw_monitor.snapshot() if self.active_profile == "system" else None
@@ -326,6 +328,21 @@ class DeckOneController:
                 self.device.end_batch()
 
         threading.Thread(target=_restore, daemon=True).start()
+
+    def _render_top_process_key(self, key: dict, size: tuple[int, int]):
+        """Kachel fuer das Programm auf Rang `rank` (0 = hoechste Last) der
+        Live-Rangliste - Programmname + Prozent (siehe process_monitor.top_programs).
+        metric 'cpu' (Standard, % der ganzen CPU) oder 'ram' (% des Arbeitsspeichers)."""
+        action = key.get("action", {})
+        metric = action.get("metric", "cpu")
+        rank = int(action.get("rank", 0))
+        ranking = process_monitor.top_programs(metric, n=rank + 1)
+        if rank >= len(ranking):
+            return render_stat_card(size, f"Platz {rank + 1}", value=None, unit="", value_text="--", color_percent=0)
+        name, pct = ranking[rank]
+        label = name if len(name) <= 10 else name[:9] + "…"
+        value_text = f"{pct:.0f}%" if pct >= 1 or pct == 0 else "<1%"
+        return render_stat_card(size, label, pct, "%", value_text=value_text, color_percent=pct)
 
     def _render_stat_key(self, key: dict, stats: dict | None, size: tuple[int, int]):
         metric = key["action"].get("metric", "")
@@ -526,6 +543,8 @@ class DeckOneController:
                     # dieses Geraets blockieren wuerde (gleiche Lehre wie beim
                     # Screenshot-Fix in actions.py).
                     process_monitor.show_top_processes_async(metric)
+            elif action_type == "top_process":
+                self.render_current_page()  # Sofort-Auffrischen bei Druck, wie live_stat
             elif action_type == "timer":
                 duration_min = float(action.get("duration_min", 25))
                 timer_engine.handle_press(self._timer_key_id(key_index), duration_min, action.get("sound"))

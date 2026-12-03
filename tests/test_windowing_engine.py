@@ -168,6 +168,18 @@ def test_order_beyond_window_count_matches_nothing():
     assert eng.matching_windows(layout.apps["admin"], eng._windows()) == []
 
 
+def test_negative_order_counts_from_the_right():
+    b = FakeBackend()
+    eng, layout = make_engine(b, LESSON)
+    admin = layout.apps["admin"]
+    admin.order = -1
+    assert eng.matching_windows(admin, eng._windows()) == []  # kein Fenster: kein Fehler
+    b.add_window("firefox", x=3000)
+    assert eng.matching_windows(admin, eng._windows())[0].rect.x == 3000  # nur eines offen
+    b.add_window("firefox", x=0)
+    assert eng.matching_windows(admin, eng._windows())[0].rect.x == 3000  # das rechte von zweien
+
+
 def test_title_regex_and_exclusion():
     b = FakeBackend()
     b.add_window("msedge", "Bericht.pdf - Profil 1 - Microsoft Edge")

@@ -277,6 +277,22 @@ Neue Metrik hinzufuegen = neue Funktion in `hw_monitor.py` schreiben + in
 kommt automatisch aus `_stat_color()` (Abschnitt 5.4), solange der Wert eine
 Prozentzahl 0-100 ist.
 
+### 4.6a `top_process` - die am staerksten auslastenden Programme (nur DECK ONE)
+
+```yaml
+action:
+  type: top_process
+  rank: 0        # 0 = Platz 1, 1 = Platz 2, 2 = Platz 3
+  metric: cpu    # 'cpu' (Standard) oder 'ram'
+```
+
+Kachel mit Programmname und Prozentwert, wird wie `live_stat` im Profil
+`system` alle paar Sekunden neu gezeichnet; ein Druck frischt sofort auf.
+Prozesse werden nach Programmname zusammengefasst, die CPU-Last durch die
+Zahl der logischen Kerne geteilt (wie Task-Manager, vergleichbar mit der
+CPU-Kachel). Gemessen wird in `process_monitor.top_programs()` ohne
+Wartezeit (Differenz seit dem letzten Aufruf, 2 s Cache fuer alle Raenge).
+
 ### 4.7 `page_next` / `page_previous` / `switch_profile`
 
 Bereits in Abschnitt 2/3 beschrieben. Auf dem DECK ONE wechselt `page_next`/

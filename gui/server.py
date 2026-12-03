@@ -164,6 +164,10 @@ ACTION_SCHEMA: dict[str, list[dict]] = {
             "options": ["cpu", "cpu_temp", "ram", "ram_gb", "gpu_load", "gpu_vram", "gpu_temp", "disk"],
         },
     ],
+    "top_process": [
+        {"name": "rank", "label": "Platz (0 = hoechste Last)", "type": "number"},
+        {"name": "metric", "label": "Metrik", "type": "select", "options": ["cpu", "ram"]},
+    ],
     "ha_sensor": [{"name": "entity_id", "label": "Entity-ID", "type": "text"}],
     "weather_forecast": [
         {"name": "entity_id", "label": "Wetter-Entity-ID", "type": "text"},

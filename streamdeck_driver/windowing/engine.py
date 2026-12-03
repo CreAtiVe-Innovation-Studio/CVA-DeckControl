@@ -180,7 +180,8 @@ class LayoutEngine:
             found = [w for w in found if not app.title_exclude.search(w.title)]
         found.sort(key=lambda w: (w.rect.x, w.rect.y))
         if app.order is not None:
-            return [found[app.order]] if app.order < len(found) else []
+            # negativ zaehlt von rechts (-1 = rechtestes Fenster), unabhaengig davon, wie viele offen sind
+            return [found[app.order]] if -len(found) <= app.order < len(found) else []
         return found
 
     @staticmethod
