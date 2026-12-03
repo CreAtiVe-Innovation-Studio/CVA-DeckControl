@@ -143,6 +143,8 @@ needed) — reachable via the `open_gui` key or directly at
 
 ## Settings page — build keys without touching YAML
 
+![The settings page: key previews rendered by the driver, live check, history](docs/img/settings-beginner.png)
+
 ```
 python -m streamdeck_driver gui          # opens http://127.0.0.1:8420
 ```
