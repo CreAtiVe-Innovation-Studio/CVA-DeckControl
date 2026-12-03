@@ -90,7 +90,53 @@ def get_cpu_percent() -> float:
     return psutil.cpu_percent(interval=None)
 
 
+_LHM_URL = "http://localhost:8085/data.json"
+_LHM_CACHE = {"t": 0.0, "werte": None}
+
+
+def _lhm_walk(node, pfad, ergebnis):
+    """Sammelt Temperatursensoren aus dem LibreHardwareMonitor-Baum: Pfad -> Wert."""
+    if not isinstance(node, dict):
+        return
+    name = node.get("Text", "")
+    here = pfad + "/" + name if name else pfad
+    if node.get("Type") == "Temperature" and node.get("Value"):
+        try:
+            ergebnis[here] = float(str(node["Value"]).split()[0].replace(",", "."))
+        except (ValueError, IndexError):
+            pass
+    for kind in node.get("Children", []) or []:
+        _lhm_walk(kind, here, ergebnis)
+
+
+def _lhm_temps() -> dict:
+    """CPU-Package- und GPU-Core-Temperatur von LibreHardwareMonitor (localhost:8085).
+    Cache 2 s. Ohne laufendes LHM bleiben die Werte None."""
+    jetzt = time.monotonic()
+    if _LHM_CACHE["werte"] is not None and jetzt - _LHM_CACHE["t"] < 2.0:
+        return _LHM_CACHE["werte"]
+    werte = {"cpu": None, "gpu": None}
+    try:
+        from urllib.request import urlopen
+        with urlopen(_LHM_URL, timeout=2) as antwort:
+            baum = json.loads(antwort.read().decode("utf-8"))
+        alle = {}
+        _lhm_walk(baum, "", alle)
+        for pfad, wert in alle.items():
+            if "/Intel Core" in pfad and pfad.endswith("/Temperatures/CPU Package"):
+                werte["cpu"] = wert
+            elif "/AMD Radeon" in pfad and pfad.endswith("/Temperatures/GPU Core"):
+                werte["gpu"] = wert
+    except (OSError, ValueError) as exc:
+        logger.debug("LibreHardwareMonitor nicht erreichbar: %s", exc)
+    _LHM_CACHE["t"] = jetzt
+    _LHM_CACHE["werte"] = werte
+    return werte
+
+
 def get_cpu_temp() -> float | None:
+    if _IS_WINDOWS:
+        return _lhm_temps()["cpu"]
     try:
         temps = psutil.sensors_temperatures()
         pkg = temps.get("coretemp", [])
@@ -172,7 +218,8 @@ def _get_gpu_stats_windows() -> dict:
             result["vram"] = min(100.0, float(vram_str) / vram_total * 100.0)
     except (subprocess.SubprocessError, ValueError, IndexError) as exc:
         logger.debug("GPU-Stats (Windows) nicht lesbar: %s", exc)
-    # Temperatur bewusst nicht implementiert, siehe Modul-Docstring.
+    # GPU-Temperatur kommt von LibreHardwareMonitor (siehe _lhm_temps).
+    result["temp"] = _lhm_temps()["gpu"]
     return result
 
 
