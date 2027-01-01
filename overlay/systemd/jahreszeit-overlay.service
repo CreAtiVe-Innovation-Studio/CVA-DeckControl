@@ -1,0 +1,24 @@
+[Unit]
+Description=Jahreszeit-Overlay (Laub/Schnee/Regen auf dem Desktop)
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=300
+StartLimitBurst=6
+
+[Service]
+# overlay_start.sh wartet, bis GNOME Shell fertig geladen ist, und startet dann jahreszeit.py
+ExecStart=%h/Dokumente/KI/Projekte/allgemeines/jahreszeit/overlay_start.sh
+# Absturz oder Neustart-Wunsch (Exit-Code 75 bei geaenderter Monitor-Anordnung) -> nach 5 s neu starten.
+# Sauberes Beenden (Tray "Beenden", systemctl stop) bleibt beendet.
+Restart=on-failure
+RestartSec=5
+# Obergrenze, falls das Overlay je Speicher frisst (normal: ca. 50 MB)
+MemoryMax=600M
+# Das Overlay ist Zierde: im Zweifel zuerst verdraengen, nie die Arbeit stoeren
+Nice=10
+CPUWeight=30
+IOWeight=20
+SyslogIdentifier=jahreszeit-overlay
+
+[Install]
+WantedBy=graphical-session.target

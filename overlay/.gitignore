@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.bak
+*.log
+ausgabe/
+referenz/neu_*.png
+systemd/jahreszeit.desktop.vorher
